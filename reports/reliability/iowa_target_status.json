@@ -1,0 +1,6 @@
+{
+  "verified_duration_column": null,
+  "accuracy_metrics_computed": false,
+  "warning": "No synthetic or proxy Iowa duration is created.",
+  "evaluation_mode": "domain_shift_and_ood_only"
+}

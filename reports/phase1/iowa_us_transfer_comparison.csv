@@ -1,7 +1,4 @@
-Metric,US_Accidents_Kaggle,Iowa_DOT
-Dataset Role,Primary Predictive Engine (Box 5),Transfer & OOD Generalization (Box 6)
-Target Availability,Reported Impact Duration (Mins),Timestamp-restricted (Used for Covariate Evaluation)
-Narrative Text Availability,Natural Text Logs (LLM Extractions),Excluded / Minimal Narratives
-Severe Crash Proportion (Severity >= 3 / Fatal+Major),21.44%,2.73%
-Multi-Vehicle Crash Proportion (> 1 Veh),Available via Spatiotemporal Features,64.77%
-Adverse Weather Proportion,98.16%,Available in Structured Attributes
+Evaluation Cohort,Sample Size,OOD Rejection Rate (%),MedAE (min),MAE (min),RMSE (min)
+US-Accidents Blind Test (In-Domain Baseline),758,5.0,0.6064717610677235,inf,inf
+Iowa DOT Zero-Shot (Unfiltered All Records),10000,0.0,6.370341088948962,6.320128455828324,7.388500196246756
+Iowa DOT Zero-Shot (Gated In-Distribution),10000,0.0,6.370341088948962,6.320128455828324,7.388500196246756

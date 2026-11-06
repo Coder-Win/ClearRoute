@@ -1,0 +1,17 @@
+{
+  "incident_type": "collision",
+  "heavy_vehicle": "true",
+  "rollover": "false",
+  "spill": "false",
+  "fire": "false",
+  "debris": "false",
+  "injury": "unknown",
+  "lanes_blocked": "unknown",
+  "full_road_blockage": "true",
+  "ramp_involvement": "false",
+  "disabled_vehicle": "true",
+  "hazardous_material": "unknown",
+  "specialized_recovery_required": "false",
+  "emergency_response_mentioned": "true",
+  "uncertainty_language": "present"
+}

@@ -1,0 +1,91 @@
+{
+  "incident_type": {
+    "value": "collision",
+    "evidence_required": "true"
+  },
+  "heavy_vehicle": {
+    "value": "false",
+    "evidence_required_for": [
+      "true",
+      "false"
+    ]
+  },
+  "rollover": {
+    "value": "false",
+    "evidence_required_for": [
+      "true",
+      "false"
+    ]
+  },
+  "spill": {
+    "value": "unknown",
+    "evidence_required_for": [
+      "true",
+      "false",
+      "suspected"
+    ]
+  },
+  "fire": {
+    "value": "unknown",
+    "evidence_required_for": [
+      "true",
+      "false",
+      "suspected"
+    ]
+  },
+  "debris": {
+    "value": "false",
+    "evidence_required_for": [
+      "true",
+      "false"
+    ]
+  },
+  "injury": {
+    "value": "unknown",
+    "evidence_required_for": [
+      "confirmed",
+      "suspected",
+      "not_reported"
+    ]
+  },
+  "lanes_blocked": {
+    "value": "20",
+    "unit": "string"
+  },
+  "full_road_blockage": {
+    "value": "false",
+    "evidence_required": "true"
+  },
+  "ramp_involvement": {
+    "value": "false",
+    "evidence_required": "true"
+  },
+  "disabled_vehicle": {
+    "value": "false",
+    "evidence_required": "true"
+  },
+  "hazardous_material": {
+    "value": "unknown",
+    "evidence_required_for": [
+      "true",
+      "false",
+      "suspected"
+    ]
+  },
+  "specialized_recovery_required": {
+    "value": "false",
+    "evidence_required_for": [
+      "true",
+      "false",
+      "suspected"
+    ]
+  },
+  "emergency_response_mentioned": {
+    "value": "false",
+    "evidence_required": "true"
+  },
+  "uncertainty_language": {
+    "value": "absent",
+    "evidence_required": "true"
+  }
+}

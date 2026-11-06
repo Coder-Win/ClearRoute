@@ -1,0 +1,126 @@
+{
+  "incident_type": {
+    "description": "accident",
+    "value": "collision",
+    "evidence_required": "true"
+  },
+  "heavy_vehicle": {
+    "description": "No heavy vehicle reported",
+    "value": "false",
+    "evidence_required_for": [
+      "true",
+      "false"
+    ]
+  },
+  "rollover": {
+    "description": "No rollover reported",
+    "value": "false",
+    "evidence_required_for": [
+      "true",
+      "false"
+    ]
+  },
+  "spill": {
+    "description": "No spill reported",
+    "value": "false",
+    "evidence_required_for": [
+      "true",
+      "false"
+    ]
+  },
+  "fire": {
+    "description": "No fire reported",
+    "value": "false",
+    "evidence_required_for": [
+      "true",
+      "false"
+    ]
+  },
+  "debris": {
+    "description": "No debris reported",
+    "value": "false",
+    "evidence_required_for": [
+      "true",
+      "false"
+    ]
+  },
+  "injury": {
+    "description": "No injury reported",
+    "value": "not_reported",
+    "evidence_required_for": [
+      "confirmed",
+      "suspected",
+      "not_reported"
+    ]
+  },
+  "lanes_blocked": {
+    "description": "No lanes blocked",
+    "value": "unknown",
+    "minimum": 0,
+    "maximum": 20
+  },
+  "full_road_blockage": {
+    "description": "No full road blockage",
+    "value": "false",
+    "allowed_values": [
+      "true",
+      "false",
+      "unknown"
+    ]
+  },
+  "ramp_involvement": {
+    "description": "No ramp involvement",
+    "value": "false",
+    "allowed_values": [
+      "true",
+      "false",
+      "unknown"
+    ]
+  },
+  "disabled_vehicle": {
+    "description": "No disabled vehicle reported",
+    "value": "false",
+    "allowed_values": [
+      "true",
+      "false",
+      "unknown"
+    ]
+  },
+  "hazardous_material": {
+    "description": "No hazardous material reported",
+    "value": "false",
+    "allowed_values": [
+      "true",
+      "false",
+      "suspected",
+      "unknown"
+    ]
+  },
+  "specialized_recovery_required": {
+    "description": "No specialized recovery required",
+    "value": "false",
+    "allowed_values": [
+      "true",
+      "false",
+      "suspected",
+      "unknown"
+    ]
+  },
+  "emergency_response_mentioned": {
+    "description": "No emergency response mentioned",
+    "value": "false",
+    "allowed_values": [
+      "true",
+      "false",
+      "unknown"
+    ]
+  },
+  "uncertainty_language": {
+    "description": "No uncertainty language mentioned",
+    "value": "absent",
+    "allowed_values": [
+      "present",
+      "absent"
+    ]
+  }
+}
