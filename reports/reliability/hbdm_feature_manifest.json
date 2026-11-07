@@ -1,7 +1,5 @@
 {
   "retained_features": [
-    "censor_flag",
-    "raw_duration_mins",
     "raw_tabular_completeness",
     "sem_Description",
     "sem_attempts_json",
@@ -29,7 +27,9 @@
     "sem_incident_type__unknown",
     "sem_incident_type__weather_related",
     "sem_incident_type_group_score",
-    "sem_injury__confirmed"
+    "sem_injury__confirmed",
+    "sem_injury__not_reported",
+    "sem_injury__suspected"
   ],
   "n_train": 53039,
   "n_test": 7577,

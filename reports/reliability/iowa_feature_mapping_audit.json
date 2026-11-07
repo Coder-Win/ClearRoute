@@ -1,0 +1,10 @@
+{
+  "total_us_features": 150,
+  "directly_mapped_iowa_features": 2,
+  "directly_mapped_feature_names": [
+    "struct_Start_Lat",
+    "struct_Start_Lng"
+  ],
+  "zero_filled_missing_modality_features": 118,
+  "us_median_imputed_structured_features": 30
+}

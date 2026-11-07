@@ -1,6 +1,7 @@
 {
   "coverage_target": 0.8,
-  "q_hat_minutes": -0.15080234528416625,
-  "finite_sample_rank": 6063,
-  "calibration_exact_n": 7577
+  "q_hat_minutes": 10.654981816066442,
+  "finite_sample_rank": 6044,
+  "calibration_exact_n": 7553,
+  "calibration_censored_n": 24
 }

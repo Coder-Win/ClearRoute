@@ -1,2 +1,5 @@
-status,incident_count,percentage
-PREDICT,627473,100.0
+gate_mode,status,incident_count,percentage
+full_space_with_defaults,PREDICT,627473,100.0
+honest_overlapping_covariates_only,PREDICT,582298,92.80048703290818
+honest_overlapping_covariates_only,PREDICT_WITH_REVIEW,44126,7.03233445901258
+honest_overlapping_covariates_only,ABSTAIN,1049,0.1671785080792321

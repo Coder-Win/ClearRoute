@@ -13,72 +13,159 @@ MODELS = PROJECT_ROOT / "models" / "reliability"
 for directory in (REPORTS, FIGURES, MODELS):
     directory.mkdir(parents=True, exist_ok=True)
 
+CENSOR_CAP_MINUTES = 1440.0
+
 TARGET_CANDIDATES = [
-    "duration_time", "duration_min", "reported_duration_minutes",
-    "true_duration", "target_duration", "y_true", "duration"
+    "raw_duration_mins",
+    "duration_time",
+    "duration_min",
+    "reported_duration_minutes",
+    "true_duration",
+    "target_duration",
+    "y_true",
+    "duration",
 ]
+
 PREDICTION_FILES = [
+    PROJECT_ROOT / "data" / "processed" / "merged_duration_outputs.csv",
     PROJECT_ROOT / "reports" / "phase1" / "final_gated_predictions_85k.csv",
     PROJECT_ROOT / "reports" / "phase1" / "final_gated_predictions.csv",
     PROJECT_ROOT / "reports" / "phase1" / "all_model_predictions.csv",
 ]
 
+# Strictly exclude all target, duration, censoring, split, and post-incident columns
 EXCLUDED_EXACT = {
-    "id", "objectid", "end_time", "end_time_parsed", "duration_time",
-    "duration_min", "reported_duration_minutes", "true_duration",
-    "target_duration", "y_true", "duration", "duration_capped",
-    "log_duration", "time_lower", "time_upper", "target_lower_bound",
-    "target_upper_bound", "label_lower_bound", "label_upper_bound",
-    "event_observed", "is_censored", "chrono_split", "split",
-    "description", "pred_q10", "pred_q50", "pred_q90", "pred_aft",
-    "pred_aft_time", "pred_aft_min", "cal_q10", "cal_q90",
+    "id",
+    "objectid",
+    "start_time",
+    "start_time_parsed",
+    "end_time",
+    "end_time_parsed",
+    "event_time",
+    "raw_duration_mins",
+    "censor_flag",
+    "duration_time",
+    "duration_min",
+    "reported_duration_minutes",
+    "true_duration",
+    "target_duration",
+    "y_true",
+    "duration",
+    "duration_capped",
+    "log_duration",
+    "time_lower",
+    "time_upper",
+    "target_lower_bound",
+    "target_upper_bound",
+    "label_lower_bound",
+    "label_upper_bound",
+    "duration_lower_bound",
+    "duration_upper_bound",
+    "event_observed",
+    "is_censored",
+    "chrono_split",
+    "split",
+    "data_split",
+    "description",
+    "moe_expected",
+    "gated_blend",
+    "pred_q10",
+    "pred_q50",
+    "pred_q90",
+    "pred_aft",
+    "pred_aft_time",
+    "pred_aft_min",
+    "cal_q10",
+    "cal_q90",
+    "calibrated_q10",
+    "calibrated_q90",
 }
-EXCLUDED_PREFIXES = ("target_", "label_", "pred_", "cal_", "actual_", "error_", "residual_")
+
+EXCLUDED_PREFIXES = (
+    "target_",
+    "label_",
+    "pred_",
+    "cal_",
+    "calibrated_",
+    "actual_",
+    "error_",
+    "residual_",
+    "moe_",
+    "cat_q",
+    "aft_",
+)
+
+EXCLUDED_SUBSTRINGS = (
+    "duration",
+    "censor",
+    "end_time",
+    "clearance",
+)
+
 
 def banner(title: str):
     print("\n" + "=" * 96)
     print(title.upper().center(96))
     print("=" * 96)
 
+
 def print_table(frame: pd.DataFrame, title: str):
     print(f"\n--- {title} ---")
     print(frame.to_string(index=False))
+
 
 def save_json(data, path: Path):
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(data, handle, indent=2, default=float)
 
+
 def _first(columns, candidates):
     return next((column for column in candidates if column in columns), None)
+
 
 def _load_predictions():
     for path in PREDICTION_FILES:
         if path.exists():
             print(f"[INFO] Loading prediction file: {path}")
-            return pd.read_csv(path)
+            return pd.read_csv(path, low_memory=False)
     return None
 
+
 def _ensure_chronological_split(frame: pd.DataFrame) -> pd.DataFrame:
-    for column in ("chrono_split", "split"):
+    for column in ("chrono_split", "split", "Data_Split"):
         if column in frame.columns:
-            values = frame[column].astype(str).str.lower().replace({
-                "validation": "val", "calibration": "calib"
-            })
-            if set(values.unique()).issubset({"train", "val", "calib", "test"}):
+            values = (
+                frame[column]
+                .astype(str)
+                .str.strip()
+                .str.lower()
+                .replace({"validation": "val", "calibration": "calib"})
+            )
+            if set(values.dropna().unique()).issubset({"train", "val", "calib", "test"}):
                 frame["chrono_split"] = values
                 return frame
-    time_column = _first(frame.columns, [
-        "Start_Time_parsed", "Start_Time", "start_time", "event_time"
-    ])
+
+    time_column = _first(
+        frame.columns,
+        ["Start_Time_parsed", "Start_Time", "start_time", "event_time"],
+    )
     if time_column is None:
         raise ValueError(
             "No valid split column and no timestamp column. "
             "Cannot create a leakage-safe chronological split."
         )
     frame[time_column] = pd.to_datetime(frame[time_column], errors="coerce", utc=True)
-    frame = frame.dropna(subset=[time_column]).sort_values(time_column, kind="mergesort").reset_index(drop=True)
+    frame = (
+        frame.dropna(subset=[time_column])
+        .sort_values(time_column, kind="mergesort")
+        .reset_index(drop=True)
+    )
     count = len(frame)
-    train_end, val_end, calibration_end = int(.70*count), int(.80*count), int(.90*count)
+    train_end, val_end, calibration_end = (
+        int(0.70 * count),
+        int(0.80 * count),
+        int(0.90 * count),
+    )
     labels = np.full(count, "test", dtype=object)
     labels[:train_end] = "train"
     labels[train_end:val_end] = "val"
@@ -86,21 +173,31 @@ def _ensure_chronological_split(frame: pd.DataFrame) -> pd.DataFrame:
     frame["chrono_split"] = labels
     return frame
 
+
+def _is_excluded_feature(column: str) -> bool:
+    lowered = column.strip().lower()
+    if lowered in EXCLUDED_EXACT:
+        return True
+    if any(lowered.startswith(prefix) for prefix in EXCLUDED_PREFIXES):
+        return True
+    if any(token in lowered for token in EXCLUDED_SUBSTRINGS):
+        return True
+    return False
+
+
 def load_data():
     fused_path = DATA_PROCESSED / "fused_multimodal_table.parquet"
     if not fused_path.exists():
         raise FileNotFoundError(f"Missing processed dataset: {fused_path}")
     frame = pd.read_parquet(fused_path)
-    # Establish/retain the chronological split on the FULL fused table first.
-    # Phase-1 prediction files may contain only the blind-test rows; therefore they
-    # must never be used as the row population for this module.
     frame = _ensure_chronological_split(frame)
 
     predictions = _load_predictions()
     if predictions is not None and "ID" in frame.columns and "ID" in predictions.columns:
         predictions = predictions.drop_duplicates(subset=["ID"], keep="last").copy()
         prediction_columns = [
-            column for column in predictions.columns
+            column
+            for column in predictions.columns
             if column == "ID" or column not in frame.columns
         ]
         before_rows = len(frame)
@@ -120,58 +217,109 @@ def load_data():
             f"[MERGE AUDIT] Preserved all {before_rows:,} fused rows; "
             f"attached available predictions to {matched_ids:,} rows."
         )
+    elif predictions is not None and len(predictions) == len(frame):
+        if "ID" in frame.columns and "ID" in predictions.columns:
+            predictions = predictions.drop_duplicates(subset=["ID"], keep="last")
+            pred_cols = [c for c in predictions.columns if c == "ID" or c not in frame.columns]
+            frame = frame.merge(predictions[pred_cols], on="ID", how="left")
+            print(f"[MERGE AUDIT] Safely merged predictions via exact ID for all {len(frame):,} rows.")
+        else:
+            raise ValueError("Prediction file lacks an 'ID' column. Unsafe to merge positionally.")
     elif predictions is not None:
         print(
-            "[WARNING] Prediction file has no compatible ID column. "
-            "Skipping prediction merge and retraining heads from the full fused table."
+            "[WARNING] Prediction file has no compatible ID column or matching row count. "
+            "Skipping prediction merge."
         )
 
     target_column = _first(frame.columns, TARGET_CANDIDATES)
     if target_column is None:
         raise ValueError(f"No duration target found. Checked: {TARGET_CANDIDATES}")
-    frame["duration_time"] = pd.to_numeric(frame[target_column], errors="coerce")
-    frame = frame[np.isfinite(frame["duration_time"]) & (frame["duration_time"] > 0)].copy()
 
-    # US-Accidents Start_Time/End_Time durations are exact observed event times.
-    # Do not trust an old derived event_observed/is_censored column unless genuine
-    # lower and upper censoring bounds are both present.
-    lower_column = _first(frame.columns, ["target_lower_bound", "label_lower_bound", "duration_lower_bound"])
-    upper_column = _first(frame.columns, ["target_upper_bound", "label_upper_bound", "duration_upper_bound"])
+    raw_dur = pd.to_numeric(frame[target_column], errors="coerce")
+    frame = frame[np.isfinite(raw_dur) & (raw_dur > 0)].copy()
+    raw_dur = pd.to_numeric(frame[target_column], errors="coerce")
+
+    # Reconstruct right-censoring at 1440 minutes (24 hours) or via explicit bounds/flags
+    lower_column = _first(
+        frame.columns,
+        ["target_lower_bound", "label_lower_bound", "duration_lower_bound"],
+    )
+    upper_column = _first(
+        frame.columns,
+        ["target_upper_bound", "label_upper_bound", "duration_upper_bound"],
+    )
+    censor_column = _first(frame.columns, ["censor_flag", "is_censored"])
+
     if lower_column and upper_column:
-        frame["time_lower"] = pd.to_numeric(frame[lower_column], errors="coerce")
-        frame["time_upper"] = pd.to_numeric(frame[upper_column], errors="coerce")
-        frame["event_observed"] = np.isfinite(frame["time_upper"]).astype(int)
-        valid_bounds = np.isfinite(frame["time_lower"])
-        frame = frame[valid_bounds].copy()
-    else:
+        t_low = pd.to_numeric(frame[lower_column], errors="coerce")
+        t_high = pd.to_numeric(frame[upper_column], errors="coerce")
+        is_cens = (~np.isfinite(t_high)) | (t_low >= CENSOR_CAP_MINUTES)
+        frame["duration_time"] = np.minimum(t_low, CENSOR_CAP_MINUTES)
         frame["time_lower"] = frame["duration_time"]
-        frame["time_upper"] = frame["duration_time"]
-        frame["event_observed"] = 1
+        frame["time_upper"] = np.where(is_cens, np.inf, frame["duration_time"])
+        frame["event_observed"] = (~is_cens).astype(int)
+    else:
+        if censor_column is not None:
+            flag_cens = pd.to_numeric(frame[censor_column], errors="coerce").fillna(0).astype(int) == 1
+        else:
+            flag_cens = pd.Series(False, index=frame.index)
 
+        is_cens = flag_cens | (raw_dur >= CENSOR_CAP_MINUTES)
+        frame["duration_time"] = np.minimum(raw_dur, CENSOR_CAP_MINUTES)
+        frame["time_lower"] = frame["duration_time"]
+        frame["time_upper"] = np.where(is_cens, np.inf, frame["duration_time"])
+        frame["event_observed"] = (~is_cens).astype(int)
+
+    frame = frame[np.isfinite(frame["time_lower"]) & (frame["time_lower"] > 0)].copy()
+
+    # Map existing MoE / quantile / AFT predictions without losing partial splits
     prediction_aliases = {
-        "pred_q10": ["pred_q10", "q10", "cat_q10"],
-        "pred_q50": ["pred_q50", "q50", "cat_q50", "gated_blend"],
-        "pred_q90": ["pred_q90", "q90", "cat_q90"],
-        "pred_aft_time": ["pred_aft_time", "pred_aft", "aft_prediction", "pred_aft_min"],
+        "pred_q10": ["pred_q10", "q10", "cat_q10", "Calibrated_Q10"],
+        "pred_q50": ["MoE_Expected", "moe_expected", "gated_blend", "pred_q50", "q50", "cat_q50"],
+        "pred_q90": ["pred_q90", "q90", "cat_q90", "Calibrated_Q90"],
+        "pred_aft_time": ["pred_aft_time", "pred_aft", "aft_prediction", "pred_aft_min", "MoE_Expected", "gated_blend"],
     }
     for canonical, aliases in prediction_aliases.items():
         source = _first(frame.columns, aliases)
         if source is not None:
             frame[canonical] = pd.to_numeric(frame[source], errors="coerce")
 
-    embedding_columns = [c for c in frame.columns if c.startswith(("emb_", "embedding_")) and pd.api.types.is_numeric_dtype(frame[c])]
-    semantic_columns = [c for c in frame.columns if c.startswith(("sem_", "llm_")) and pd.api.types.is_numeric_dtype(frame[c])]
-    quality_columns = [c for c in frame.columns if c.startswith("gate_q_") or c in {
-        "completeness", "text_length", "semantic_density", "evidence_coverage", "unknown_count"
-    }]
-    quality_columns = [c for c in quality_columns if pd.api.types.is_numeric_dtype(frame[c])]
+    embedding_columns = [
+        c
+        for c in frame.columns
+        if c.startswith(("emb_", "embedding_"))
+        and pd.api.types.is_numeric_dtype(frame[c])
+        and not _is_excluded_feature(c)
+    ]
+    semantic_columns = [
+        c
+        for c in frame.columns
+        if c.startswith(("sem_", "llm_"))
+        and pd.api.types.is_numeric_dtype(frame[c])
+        and not _is_excluded_feature(c)
+    ]
+    quality_columns = [
+        c
+        for c in frame.columns
+        if (
+            c.startswith("gate_q_")
+            or c
+            in {
+                "completeness",
+                "text_length",
+                "semantic_density",
+                "evidence_coverage",
+                "unknown_count",
+            }
+        )
+        and pd.api.types.is_numeric_dtype(frame[c])
+        and not _is_excluded_feature(c)
+    ]
+
     reserved = set(embedding_columns + semantic_columns + quality_columns)
     structured_columns = []
     for column in frame.columns:
-        lowered = column.lower()
-        if column in reserved or lowered in EXCLUDED_EXACT:
-            continue
-        if any(lowered.startswith(prefix) for prefix in EXCLUDED_PREFIXES):
+        if column in reserved or _is_excluded_feature(column):
             continue
         if pd.api.types.is_numeric_dtype(frame[column]):
             structured_columns.append(column)
@@ -187,17 +335,42 @@ def load_data():
     if not groups["all_features"]:
         raise ValueError("No leakage-safe numeric model features were detected.")
 
+    # Verify zero target leakage
+    leaked = [
+        c
+        for c in groups["all_features"]
+        if "duration" in c.lower() or "censor" in c.lower()
+    ]
+    if leaked:
+        raise RuntimeError(f"Target leakage detected in feature list: {leaked}")
+
     counts = frame.groupby("chrono_split").size().to_dict()
     observed_counts = frame.groupby("chrono_split")["event_observed"].sum().to_dict()
+    censored_counts = (
+        frame.groupby("chrono_split")["event_observed"]
+        .apply(lambda s: int((1 - s).sum()))
+        .to_dict()
+    )
     print(f"[SPLIT AUDIT] Rows by split: {counts}")
     print(f"[TARGET AUDIT] Exact observed outcomes by split: {observed_counts}")
+    print(f"[CENSOR AUDIT] Right-censored (>=1440m) outcomes by split: {censored_counts}")
+    print(
+        f"[FEATURE AUDIT] Clean features={len(groups['all_features'])} "
+        f"(struct={len(structured_columns)}, sem={len(semantic_columns)}, "
+        f"emb={len(embedding_columns)}, quality={len(quality_columns)})"
+    )
     return frame.reset_index(drop=True), groups
+
 
 def split_frame(frame, split_name):
     result = frame[frame["chrono_split"].eq(split_name)].copy()
     if result.empty:
-        raise ValueError(f"Split '{split_name}' is empty. Available splits: {frame['chrono_split'].value_counts().to_dict()}")
+        raise ValueError(
+            f"Split '{split_name}' is empty. Available splits: "
+            f"{frame['chrono_split'].value_counts().to_dict()}"
+        )
     return result
+
 
 def finite_sample_quantile(scores, coverage):
     values = np.sort(np.asarray(scores, dtype=float)[np.isfinite(scores)])
@@ -206,17 +379,26 @@ def finite_sample_quantile(scores, coverage):
     rank = min(max(int(np.ceil((values.size + 1) * coverage)), 1), values.size)
     return float(values[rank - 1]), rank
 
-def interval_metrics(y, lower, upper, coverage=.80):
-    y = np.asarray(y, float); lower = np.asarray(lower, float); upper = np.asarray(upper, float)
+
+def interval_metrics(y, lower, upper, coverage=0.80):
+    y = np.asarray(y, float)
+    lower = np.asarray(lower, float)
+    upper = np.asarray(upper, float)
     valid = np.isfinite(y) & np.isfinite(lower) & np.isfinite(upper)
     y, lower, upper = y[valid], lower[valid], upper[valid]
     covered = (y >= lower) & (y <= upper)
     width = upper - lower
-    alpha = 1 - coverage
-    score = width + (2/alpha)*(lower-y)*(y<lower) + (2/alpha)*(y-upper)*(y>upper)
+    alpha = 1.0 - coverage
+    score = (
+        width
+        + (2.0 / alpha) * (lower - y) * (y < lower)
+        + (2.0 / alpha) * (y - upper) * (y > upper)
+    )
     return {
-        "n": len(y), "picp": covered.mean(),
-        "coverage_gap": abs(covered.mean()-coverage),
-        "mpiw": width.mean(), "median_width": np.median(width),
-        "interval_score": score.mean(),
+        "n": len(y),
+        "picp": float(covered.mean()),
+        "coverage_gap": float(abs(covered.mean() - coverage)),
+        "mpiw": float(width.mean()),
+        "median_width": float(np.median(width)),
+        "interval_score": float(score.mean()),
     }

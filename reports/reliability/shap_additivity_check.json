@@ -1,6 +1,6 @@
 {
-  "mean_abs_reconstruction_error": 1.5324863852583803e-05,
-  "max_abs_reconstruction_error": 0.0002741813659667969,
+  "mean_abs_reconstruction_error": 0.01289940346032381,
+  "max_abs_reconstruction_error": 0.1388235092163086,
   "explained_output": "raw AFT tree margin (log-time location)",
   "feature_perturbation": "tree_path_dependent"
 }
