@@ -18,8 +18,14 @@ def build_85k_semantic_groups(df_sem: pd.DataFrame) -> pd.DataFrame:
     (Incident-type tags & Severity-related tags).
     """
     df_sem = df_sem.copy()
-    non_id_cols = [c for c in df_sem.columns if c != "ID"]
 
+    # Narrative / raw JSON text is not a semantic tag. Drop it so it can never
+    # become a numeric feature; the narrative is already in the emb_ block.
+    TEXT_LIKE = {"description", "values_json", "attempts_json"}
+    df_sem = df_sem.drop(columns=[c for c in df_sem.columns if c.lower() in TEXT_LIKE])
+
+    non_id_cols = [c for c in df_sem.columns if c != "ID"]
+    drop_cols = []
     for c in non_id_cols:
         if df_sem[c].dtype == "bool":
             df_sem[c] = df_sem[c].astype(int)
@@ -29,9 +35,15 @@ def build_85k_semantic_groups(df_sem: pd.DataFrame) -> pd.DataFrame:
             if mapped.notna().mean() > 0.5:
                 df_sem[c] = mapped.fillna(0).astype(int)
             else:
-                df_sem[c] = pd.factorize(df_sem[c])[0]
+                drop_cols.append(c)   # free text, not a tag: drop
         else:
             df_sem[c] = pd.to_numeric(df_sem[c], errors="coerce").fillna(0)
+
+    if drop_cols:
+        print(f"[Stage 3] Dropped non-tag text columns from semantic block: {drop_cols}")
+        df_sem = df_sem.drop(columns=drop_cols)
+        non_id_cols = [c for c in df_sem.columns if c != "ID"]
+
 
     type_keywords = ["incident_type__", "heavy_vehicle", "rollover", "debris", "fire", "disabled_vehicle", "spill"]
     type_cols = [c for c in non_id_cols if any(k in c for k in type_keywords) and "unknown" not in c]
@@ -150,9 +162,18 @@ def main():
     log_len = np.log1p(df_fused["Description"].fillna("").astype(str).str.len())
     df_fused["gate_q_text_len"] = (log_len - log_len.min()) / (log_len.max() - log_len.min() + 1e-8)
 
-    sem_num_df = df_sem_prefixed.apply(pd.to_numeric, errors="coerce").fillna(0)
-    binary_sem_cols = [c for c in sem_num_df.columns if "unknown" not in c and "score" not in c]
-    df_fused["gate_q_semantic_density"] = sem_num_df[binary_sem_cols].mean(axis=1) if binary_sem_cols else 0.5
+    sem_num_df = df_sem_prefixed.apply(pd.to_numeric, errors="coerce")
+    binary_sem_cols = [c for c in sem_num_df.columns
+                       if "unknown" not in c and "score" not in c
+                       and set(sem_num_df[c].dropna().unique()) <= {0, 1}]
+    if binary_sem_cols:
+        # fraction of the extracted tag columns that fired for this incident
+        df_fused["gate_q_semantic_density"] = sem_num_df[binary_sem_cols].fillna(0).mean(axis=1)
+    else:
+        df_fused["gate_q_semantic_density"] = 0.5
+    assert df_fused["gate_q_semantic_density"].between(0, 1).all(), "density must be a fraction in [0,1]"
+    print(f"[Stage 3] semantic density = mean over {len(binary_sem_cols)} binary tag columns; "
+          f"dataset mean = {df_fused['gate_q_semantic_density'].mean():.3f}")
 
     # Strict 70/10/10/10 chronological split on the aligned 85k dataset
     df_fused = df_fused.sort_values("Start_Time").reset_index(drop=True)

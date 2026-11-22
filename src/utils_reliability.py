@@ -25,12 +25,8 @@ TARGET_CANDIDATES = [
     "y_true",
     "duration",
 ]
-
 PREDICTION_FILES = [
-    PROJECT_ROOT / "data" / "processed" / "merged_duration_outputs.csv",
-    PROJECT_ROOT / "reports" / "phase1" / "final_gated_predictions_85k.csv",
-    PROJECT_ROOT / "reports" / "phase1" / "final_gated_predictions.csv",
-    PROJECT_ROOT / "reports" / "phase1" / "all_model_predictions.csv",
+    PROJECT_ROOT / "reports" / "phase1" / "moe_split_predictions.csv",
 ]
 
 # Strictly exclude all target, duration, censoring, split, and post-incident columns
@@ -42,6 +38,9 @@ EXCLUDED_EXACT = {
     "end_time",
     "end_time_parsed",
     "event_time",
+    "sem_description", "sem_Description",
+    "sem_values_json", "sem_Values_json",
+    "sem_attempts_json", "sem_Attempts_json",
     "raw_duration_mins",
     "censor_flag",
     "duration_time",
@@ -139,7 +138,7 @@ def _ensure_chronological_split(frame: pd.DataFrame) -> pd.DataFrame:
                 .astype(str)
                 .str.strip()
                 .str.lower()
-                .replace({"validation": "val", "calibration": "calib"})
+                .replace({"validation": "val", "calibration": "calib", "cal": "calib"})
             )
             if set(values.dropna().unique()).issubset({"train", "val", "calib", "test"}):
                 frame["chrono_split"] = values
@@ -193,43 +192,43 @@ def load_data():
     frame = _ensure_chronological_split(frame)
 
     predictions = _load_predictions()
-    if predictions is not None and "ID" in frame.columns and "ID" in predictions.columns:
-        predictions = predictions.drop_duplicates(subset=["ID"], keep="last").copy()
-        prediction_columns = [
-            column
-            for column in predictions.columns
-            if column == "ID" or column not in frame.columns
-        ]
-        before_rows = len(frame)
-        matched_ids = frame["ID"].isin(predictions["ID"]).sum()
-        frame = frame.merge(
-            predictions[prediction_columns],
-            on="ID",
-            how="left",
-            validate="one_to_one",
-        )
-        if len(frame) != before_rows:
-            raise RuntimeError(
-                "Prediction merge changed the fused-table row count. "
-                "This indicates duplicate or malformed incident IDs."
-            )
-        print(
-            f"[MERGE AUDIT] Preserved all {before_rows:,} fused rows; "
-            f"attached available predictions to {matched_ids:,} rows."
-        )
-    elif predictions is not None and len(predictions) == len(frame):
-        if "ID" in frame.columns and "ID" in predictions.columns:
-            predictions = predictions.drop_duplicates(subset=["ID"], keep="last")
-            pred_cols = [c for c in predictions.columns if c == "ID" or c not in frame.columns]
-            frame = frame.merge(predictions[pred_cols], on="ID", how="left")
-            print(f"[MERGE AUDIT] Safely merged predictions via exact ID for all {len(frame):,} rows.")
-        else:
-            raise ValueError("Prediction file lacks an 'ID' column. Unsafe to merge positionally.")
-    elif predictions is not None:
-        print(
-            "[WARNING] Prediction file has no compatible ID column or matching row count. "
-            "Skipping prediction merge."
-        )
+    if predictions is None:
+        raise FileNotFoundError("No MoE prediction file found. Run moe_residual_gated_with_aft.py first (it writes reports/phase1/moe_split_predictions.csv).")
+    if "ID" not in frame.columns or "ID" not in predictions.columns:
+        raise ValueError("Both the fused table and the prediction file need an 'ID' column.")
+    frame["ID"] = frame["ID"].astype(str)
+    predictions["ID"] = predictions["ID"].astype(str)
+    if predictions["ID"].duplicated().any():
+        raise RuntimeError("Prediction file has duplicate IDs.")
+
+    pred_cols = ["pred_q10", "pred_q50", "pred_q90", "pred_aft_time"]
+    missing_cols = [c for c in pred_cols + ["chrono_split"] if c not in predictions.columns]
+    if missing_cols:
+        raise ValueError(f"Prediction file is missing columns: {missing_cols}")
+    frame = frame.drop(columns=[c for c in pred_cols if c in frame.columns])  # stale columns never win
+    predictions = predictions.rename(columns={"chrono_split": "pred_file_split"})
+    predictions["pred_file_split"] = (
+        predictions["pred_file_split"].astype(str).str.strip().str.lower()
+        .replace({"validation": "val", "calibration": "calib", "cal": "calib"})
+    )
+    before_rows = len(frame)
+    frame = frame.merge(predictions[["ID", "pred_file_split"] + pred_cols], on="ID", how="left", validate="one_to_one")
+    if len(frame) != before_rows:
+        raise RuntimeError("Prediction merge changed the fused-table row count.")
+
+    evaluated = frame["chrono_split"].isin(["val", "calib", "test"])
+    unmatched = int(frame.loc[evaluated, pred_cols].isna().any(axis=1).sum())
+    if unmatched:
+        raise RuntimeError(f"{unmatched:,} of {int(evaluated.sum()):,} val/calib/test rows have no prediction. Regenerate the fused table and the MoE predictions from the same run.")
+    wrong_split = int((frame.loc[evaluated, "pred_file_split"] != frame.loc[evaluated, "chrono_split"]).sum())
+    if wrong_split:
+        raise RuntimeError(f"{wrong_split:,} rows have a different split label in the prediction file than in the fused table.")
+    frame = frame.drop(columns=["pred_file_split"])
+
+    cal_map = {"validation": "val", "calibration": "calib", "cal": "calib"}
+    frame["chrono_split"] = frame["chrono_split"].map(cal_map).fillna(frame["chrono_split"])
+
+    print(f"[MERGE AUDIT] 100% of {int(evaluated.sum()):,} val/calib/test rows matched, split labels agree.")
 
     target_column = _first(frame.columns, TARGET_CANDIDATES)
     if target_column is None:

@@ -1,6 +1,6 @@
 {
-  "mean_abs_reconstruction_error": 0.01289940346032381,
-  "max_abs_reconstruction_error": 0.1388235092163086,
-  "explained_output": "raw AFT tree margin (log-time location)",
+  "mean_abs_reconstruction_error": 1.8995175802653343e-15,
+  "max_abs_reconstruction_error": 2.842170943040401e-14,
+  "explained_output": "MoE CatBoost-MAE meta head, minutes",
   "feature_perturbation": "tree_path_dependent"
 }

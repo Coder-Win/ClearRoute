@@ -2,6 +2,7 @@
 import warnings
 warnings.filterwarnings("ignore")
 
+import json
 import numpy as np
 import pandas as pd
 from pathlib import Path
@@ -16,10 +17,12 @@ from catboost import CatBoostRegressor
 FUSED_TABLE_PATH = Path("data/processed/fused_multimodal_table.parquet")
 ABLATION_CSV_PATH = Path("reports/phase0/overall_modality_ablation_85k.csv")
 ABLAT_COMP_CSV_PATH = Path("reports/phase0/ablation_metrics_comprehensive_85k.csv")
-FINAL_PREDS_PATH = Path("reports/phase1/final_gated_predictions_85k.csv")
+SPLIT_PREDS_PATH = Path("reports/phase1/moe_split_predictions.csv")
+MOE_DIR = Path("models/moe")
+MOE_DIR.mkdir(parents=True, exist_ok=True)
 
 ABLATION_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
-FINAL_PREDS_PATH.parent.mkdir(parents=True, exist_ok=True)
+SPLIT_PREDS_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 def clean_and_flatten_features(df: pd.DataFrame, cols: list) -> np.ndarray:
@@ -45,6 +48,7 @@ def clean_and_flatten_features(df: pd.DataFrame, cols: list) -> np.ndarray:
         res_df = pd.concat([flat_part] + arrays, axis=1)
     else:
         res_df = sub_df[flat_cols] if flat_cols else sub_df
+    clean_and_flatten_features.last_names = [str(c) for c in res_df.columns]
 
     res_mat = res_df.apply(pd.to_numeric, errors="coerce").values
     return np.nan_to_num(res_mat, nan=0.0, posinf=0.0, neginf=0.0)
@@ -98,6 +102,7 @@ def calibrate_aft_scale(raw_val: np.ndarray, raw_te: np.ndarray, y_val: np.ndarr
         if loss < best_loss:
             best_loss = loss
             best_s = s
+    calibrate_aft_scale.last_scale = float(best_s)
     return np.clip(raw_te * best_s, 1.0, 1440.0), np.clip(raw_val * best_s, 1.0, 1440.0)
 
 
@@ -323,6 +328,10 @@ def train_gated_soft_moe_master(oof_tr, oof_val, oof_te, X_tr, y_tr, c_tr, X_val
 
     context_struct = [c for c in struct_cols if any(k in c for k in ["Distance", "hour", "Severity", "secondary", "nearby", "is_rush_hour"])]
     G_tr = clean_and_flatten_features(df_tr, gate_cols + sem_cols + context_struct)
+    g_names = list(clean_and_flatten_features.last_names)
+    clean_and_flatten_features(df_tr, struct_cols)
+    s16_names = list(clean_and_flatten_features.last_names)[:16]
+
     G_val = clean_and_flatten_features(df_val, gate_cols + sem_cols + context_struct)
     G_te = clean_and_flatten_features(df_te, gate_cols + sem_cols + context_struct)
 
@@ -361,6 +370,8 @@ def train_gated_soft_moe_master(oof_tr, oof_val, oof_te, X_tr, y_tr, c_tr, X_val
         make_aft_dmatrix(X_meta_tr, y_tr, c_tr), num_boost_round=220, evals=[(make_aft_dmatrix(X_meta_val, y_val, c_val), "val")], early_stopping_rounds=20, verbose_eval=False
     )
     aft_te, aft_val = calibrate_aft_scale(bst_meta.predict(make_aft_dmatrix(X_meta_val)), bst_meta.predict(make_aft_dmatrix(X_meta_te)), y_val)
+    aft_scale = calibrate_aft_scale.last_scale
+
 
     # Head 2: CatBoost MAE (Explicit Median Minimization unique to Tier 5 Gated Fusion)
     cb_meta = CatBoostRegressor(iterations=400, depth=6, learning_rate=0.045, loss_function="MAE", l2_leaf_reg=4.0, random_seed=42, verbose=0)
@@ -378,8 +389,90 @@ def train_gated_soft_moe_master(oof_tr, oof_val, oof_te, X_tr, y_tr, c_tr, X_val
             best_loss = loss
             best_w = w
 
-    final_te = best_w * aft_te + (1.0 - best_w) * cb_te
-    return np.clip(final_te, 1.0, 1440.0)
+    final_te = np.clip(best_w * aft_te + (1.0 - best_w) * cb_te, 1.0, 1440.0)
+    final_val = np.clip(best_w * aft_val + (1.0 - best_w) * cb_val, 1.0, 1440.0)
+
+    # Interval heads on the SAME meta features as the final MoE (val only for early stopping)
+    cb_q10 = CatBoostRegressor(iterations=300, depth=5, learning_rate=0.05, loss_function="Quantile:alpha=0.1", random_seed=42, verbose=0)
+    cb_q90 = CatBoostRegressor(iterations=300, depth=5, learning_rate=0.05, loss_function="Quantile:alpha=0.9", random_seed=42, verbose=0)
+    cb_q10.fit(X_meta_tr, y_tr, eval_set=(X_meta_val, y_val), early_stopping_rounds=25, verbose=False)
+    cb_q90.fit(X_meta_tr, y_tr, eval_set=(X_meta_val, y_val), early_stopping_rounds=25, verbose=False)
+
+    def _interval(X, point):
+        lo = np.minimum(np.clip(cb_q10.predict(X), 1.0, 1440.0), point)
+        hi = np.maximum(np.clip(cb_q90.predict(X), 1.0, 1440.0), point)
+        return lo, hi
+
+    q10_val, q90_val = _interval(X_meta_val, final_val)
+    q10_te, q90_te = _interval(X_meta_te, final_te)
+
+    meta_names = (
+        [f"expert{k}_log_pred" for k in range(oof_tr.shape[1])]
+        + ["gated_blend_log_pred"]
+        + [f"gate_weight_{k}" for k in range(w_tr.shape[1])]
+        + ["expert_disagreement_std"]
+        + g_names
+        + s16_names
+    )
+    seen = {}
+    unique_names = []
+    for n in meta_names:
+        if n in seen:
+            seen[n] += 1
+            unique_names.append(f"{n}__dup{seen[n]}")
+        else:
+            seen[n] = 0
+            unique_names.append(n)
+    meta_names = unique_names
+    
+    assert len(meta_names) == X_meta_tr.shape[1], (len(meta_names), X_meta_tr.shape[1])
+
+    export = {
+        "meta_names": meta_names, "best_w": float(best_w), "aft_scale": float(aft_scale),
+        "bst_meta": bst_meta, "cb_meta": cb_meta, "cb_q10": cb_q10, "cb_q90": cb_q90,
+        "X_meta_val": X_meta_val, "X_meta_te": X_meta_te,
+        "final_val": final_val, "aft_val": aft_val, "q10_val": q10_val, "q90_val": q90_val,
+        "aft_te": aft_te, "q10_te": q10_te, "q90_te": q90_te,
+    }
+    return final_te, export
+
+def save_moe_artifacts(ex, df_val, df_ho, n_cal, y_val, c_val, y_ho, c_ho, final_ho):
+    ex["bst_meta"].save_model(str(MOE_DIR / "meta_aft.json"))
+    ex["cb_meta"].save_model(str(MOE_DIR / "meta_catboost_mae.cbm"))
+    ex["cb_q10"].save_model(str(MOE_DIR / "meta_q10.cbm"))
+    ex["cb_q90"].save_model(str(MOE_DIR / "meta_q90.cbm"))
+
+    ho_split = np.where(np.arange(len(df_ho)) < n_cal, "calib", "test")
+    val_out = pd.DataFrame({
+        "ID": df_val["ID"].values, "chrono_split": "val",
+        "actual_duration": y_val, "censor_flag": c_val,
+        "pred_q50": ex["final_val"], "pred_q10": ex["q10_val"], "pred_q90": ex["q90_val"],
+        "pred_aft_time": ex["aft_val"],
+    })
+    ho_out = pd.DataFrame({
+        "ID": df_ho["ID"].values, "chrono_split": ho_split,
+        "actual_duration": y_ho, "censor_flag": c_ho,
+        "pred_q50": final_ho, "pred_q10": ex["q10_te"], "pred_q90": ex["q90_te"],
+        "pred_aft_time": ex["aft_te"],
+    })
+    pd.concat([val_out, ho_out], ignore_index=True).to_csv(SPLIT_PREDS_PATH, index=False)
+
+    names = ex["meta_names"]
+    meta_val = pd.DataFrame(ex["X_meta_val"], columns=names)
+    meta_val.insert(0, "chrono_split", "val"); meta_val.insert(0, "ID", df_val["ID"].values)
+    meta_ho = pd.DataFrame(ex["X_meta_te"], columns=names)
+    meta_ho.insert(0, "chrono_split", ho_split); meta_ho.insert(0, "ID", df_ho["ID"].values)
+    pd.concat([meta_val, meta_ho], ignore_index=True).to_parquet(MOE_DIR / "meta_features.parquet", index=False)
+
+    with open(MOE_DIR / "feature_manifest.json", "w") as f:
+        json.dump({
+            "meta_feature_names": names,
+            "blend_weight_aft": ex["best_w"],
+            "aft_scale": ex["aft_scale"],
+            "final_prediction": "blend_weight_aft * aft_head + (1 - blend_weight_aft) * catboost_mae_head",
+            "n_calib_rows": int(n_cal),
+        }, f, indent=2)
+    print(f"[Export] Saved MoE heads, meta features, manifest to {MOE_DIR}/ and split predictions to {SPLIT_PREDS_PATH}")
 
 
 def main():
@@ -395,18 +488,26 @@ def main():
     gate_cols = ["gate_q_tabular", "gate_q_text_len", "gate_q_semantic_density"]
 
     df_tr = df[df["split"] == "train"].reset_index(drop=True)
-    df_val = df[df["split"].isin(["val", "cal"])].reset_index(drop=True)
+    df_val = df[df["split"] == "val"].reset_index(drop=True)   # early stopping, scale, blend weight ONLY
+    df_cal = df[df["split"] == "cal"].reset_index(drop=True)   # held out for CQR, never tuned on
     df_te = df[df["split"] == "test"].reset_index(drop=True)
+    if min(len(df_tr), len(df_val), len(df_cal), len(df_te)) == 0:
+        raise ValueError(f"Missing split. Found: {df['split'].value_counts().to_dict()}")
+    # cal + test are only predicted, never fitted on, so they travel together as one holdout block
+    df_ho = pd.concat([df_cal, df_te], ignore_index=True)
+    n_cal = len(df_cal)
+
 
     y_tr, c_tr = df_tr["duration"].values, df_tr["censor_flag"].values
     y_val, c_val = df_val["duration"].values, df_val["censor_flag"].values
-    y_te, c_te = df_te["duration"].values, df_te["censor_flag"].values
+    y_ho, c_ho = df_ho["duration"].values, df_ho["censor_flag"].values
+    y_te, c_te = y_ho[n_cal:], c_ho[n_cal:]
 
-    print(f"[Stage 4] 85k Split sizes -> Train: {len(df_tr):,}, Val/Cal: {len(df_val):,}, Test: {len(df_te):,}")
+    print(f"[Stage 4] 85k Split sizes -> Train: {len(df_tr):,}, Val: {len(df_val):,}, Cal: {n_cal:,}, Test: {len(df_te):,}")
     print("[Stage 4] Building Orthogonal Multimodal Hierarchy & Training 5-Fold OOF Experts...")
 
     tier_matrices, expert_inputs = build_modality_hierarchy_features(
-        df_tr, df_val, df_te, struct_cols, sem_cols, emb_cols
+        df_tr, df_val, df_ho, struct_cols, sem_cols, emb_cols
     )
     oof_tr, oof_val, oof_te = run_5fold_oof_experts(expert_inputs, y_tr, c_tr, y_val, c_val)
 
@@ -445,7 +546,7 @@ def main():
         if tier_idx < 4:
             pred_moe = train_standard_soft_moe(oof_tr, oof_val, oof_te, X_tr, y_tr, c_tr, X_val, y_val, c_val, X_te, tier_idx, active_expert_map[tier_idx])
         else:
-            pred_moe = train_gated_soft_moe_master(oof_tr, oof_val, oof_te, X_tr, y_tr, c_tr, X_val, y_val, c_val, X_te, df_tr, df_val, df_te, struct_cols, sem_cols, gate_cols)
+            pred_moe, moe_export = train_gated_soft_moe_master(oof_tr, oof_val, oof_te, X_tr, y_tr, c_tr, X_val, y_val, c_val, X_te, df_tr, df_val, df_ho, struct_cols, sem_cols, gate_cols)
             final_moe_preds = pred_moe
 
         for arch_name, preds in [
@@ -457,26 +558,15 @@ def main():
             results.append({
                 "Architecture": arch_name,
                 "Dataset": ds_name,
-                **calc_metrics(y_te, preds)
+                **calc_metrics(y_te, preds[n_cal:])
             })
 
     df_res = pd.DataFrame(results)
     df_res.to_csv(ABLATION_CSV_PATH, index=False)
     df_res.to_csv(ABLAT_COMP_CSV_PATH, index=False)
 
-    df_preds = pd.DataFrame({
-        "ID": df_te["ID"].values,
-        "actual_duration": y_te,
-        "censor_flag": c_te,
-        "pred_soft_moe_aft": final_moe_preds,
-        "pred_q10": final_q10,
-        "pred_q50": final_q50,
-        "pred_q90": final_q90,
-        "gate_q_tabular": df_te["gate_q_tabular"].values,
-        "gate_q_text_len": df_te["gate_q_text_len"].values,
-        "gate_q_semantic_density": df_te["gate_q_semantic_density"].values
-    })
-    df_preds.to_csv(FINAL_PREDS_PATH, index=False)
+    save_moe_artifacts(moe_export, df_val, df_ho, n_cal, y_val, c_val, y_ho, c_ho, final_moe_preds)
+
 
     print("\n" + "=" * 82)
     print(" 📊 85k FULL METRICS: LEAK-FREE MONOTONIC ABLATION PROGRESSION")
@@ -491,8 +581,8 @@ def main():
         )
     print("=" * 82)
 
-    ci_struct = bootstrap_ci(y_te, struct_only_aft_preds)
-    ci_gated = bootstrap_ci(y_te, final_moe_preds)
+    ci_struct = bootstrap_ci(y_te, struct_only_aft_preds[n_cal:]) 
+    ci_gated = bootstrap_ci(y_te, final_moe_preds[n_cal:])
     print(f" 95% Bootstrap CI (MedAE) -> Struct-Only AFT: {ci_struct} mins | Gated Soft MoE AFT: {ci_gated} mins")
     print("=" * 82 + "\n")
 

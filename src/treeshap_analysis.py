@@ -123,13 +123,17 @@
 """Global/local TreeSHAP plus censoring-aware horizon classifiers."""
 from __future__ import annotations
 import numpy as np
+from catboost import CatBoostRegressor
 import pandas as pd
 import matplotlib.pyplot as plt
 import shap, xgboost as xgb
+import json
 from sklearn.metrics import roc_auc_score, brier_score_loss
 from utils_reliability import *
 
 HORIZONS=[30,60,120,240]
+MOE_DIR = PROJECT_ROOT / "models" / "moe"
+
 
 def fit_audit_aft(train,cols,val):
     d=xgb.DMatrix(train[cols].fillna(0),feature_names=cols); v=xgb.DMatrix(val[cols].fillna(0),feature_names=cols)
@@ -144,31 +148,37 @@ def observable_horizon(frame,t):
 
 def main():
     banner("TreeSHAP and dynamic horizon explanations")
-    df,groups=load_data(); train=split_frame(df,"train"); val=split_frame(df,"val"); test=split_frame(df,"test")
-    cols=groups["all_features"]
-    model=fit_audit_aft(train,cols,val)
-    sample=test.iloc[:min(1500,len(test))].copy(); X=sample[cols].fillna(0)
-    explainer=shap.TreeExplainer(model,feature_perturbation="tree_path_dependent")
-    ex=explainer(X); vals=np.asarray(ex.values)
-    recon=ex.base_values+vals.sum(axis=1); raw=model.predict(xgb.DMatrix(X,feature_names=cols),output_margin=True)
-    save_json({"mean_abs_reconstruction_error":float(np.mean(np.abs(recon-raw))),"max_abs_reconstruction_error":float(np.max(np.abs(recon-raw))),"explained_output":"raw AFT tree margin (log-time location)","feature_perturbation":"tree_path_dependent"},REPORTS/"shap_additivity_check.json")
+    df, groups = load_data(); train = split_frame(df, "train"); test = split_frame(df, "test")
+    manifest = json.load(open(MOE_DIR / "feature_manifest.json")); cols = manifest["meta_feature_names"]
+    meta = pd.read_parquet(MOE_DIR / "meta_features.parquet"); meta["ID"] = meta["ID"].astype(str)
+    model = CatBoostRegressor(); model.load_model(str(MOE_DIR / "meta_catboost_mae.cbm"))
+    meta_test = meta[meta.chrono_split.eq("test")].iloc[:1500]
+    sample = test.set_index("ID").loc[meta_test.ID].reset_index(); X = meta_test[cols].reset_index(drop=True)
+    explainer = shap.TreeExplainer(model)
+    ex = explainer(X); vals = np.asarray(ex.values)
+    recon = ex.base_values + vals.sum(axis=1); raw = model.predict(X)
+
+    save_json({"mean_abs_reconstruction_error":float(np.mean(np.abs(recon-raw))),"max_abs_reconstruction_error":float(np.max(np.abs(recon-raw))),"explained_output":"MoE CatBoost-MAE meta head, minutes","feature_perturbation":"tree_path_dependent"},REPORTS/"shap_additivity_check.json")
     imp=pd.DataFrame({"feature":cols,"mean_abs_shap":np.abs(vals).mean(0),"mean_signed_shap":vals.mean(0)})
-    imp["modality"]=np.select([imp.feature.isin(groups["sem"]),imp.feature.isin(groups["emb"]),imp.feature.isin(groups["quality"])],["semantic","embedding","quality"],default="structured")
+    imp["modality"] = np.select([imp.feature.str.startswith(("expert", "gated_blend", "gate_weight")), imp.feature.isin(groups["sem"]), imp.feature.isin(groups["quality"])], ["moe_expert_outputs_and_router", "semantic", "quality"], default="structured")
     imp=imp.sort_values("mean_abs_shap",ascending=False); imp.to_csv(REPORTS/"global_shap_importance.csv",index=False)
     mod=imp.groupby("modality").mean_abs_shap.sum(); (100*mod/mod.sum()).rename("percent").to_csv(REPORTS/"modality_shap_share.csv")
     print_table(imp.head(20),"TOP GLOBAL PREDICTIVE FACTORS")
-    plt.figure(figsize=(10,7),dpi=220); shap.summary_plot(vals,X,max_display=20,show=False); plt.title("Global TreeSHAP: raw AFT log-time output"); plt.tight_layout(); plt.savefig(FIGURES/"aft_global_beeswarm.png",bbox_inches="tight"); plt.close()
+    plt.figure(figsize=(10,7),dpi=220); shap.summary_plot(vals,X,max_display=20,show=False); plt.title("Global TreeSHAP: MoE meta head log-time output"); plt.tight_layout(); plt.savefig(FIGURES/"aft_global_beeswarm.png",bbox_inches="tight"); plt.close()
 
     # Local cases: shortest, longest, largest under/over error where prediction is available.
-    pred=np.asarray(model.predict(xgb.DMatrix(X,feature_names=cols)))
+    pred = np.asarray(model.predict(X))
     sample["audit_pred_time"]=pred; sample["audit_error"]=pred-sample.duration_time.to_numpy()
     cases={"short":int(np.argmin(sample.duration_time)),"long":int(np.argmax(sample.duration_time)),"under":int(np.argmin(sample.audit_error)),"over":int(np.argmax(sample.audit_error))}
     for name,i in cases.items():
-        plt.figure(figsize=(10,6),dpi=220); shap.plots.waterfall(ex[i],max_display=15,show=False); plt.title(f"Local SHAP: {name} incident (raw AFT output)"); plt.tight_layout(); plt.savefig(FIGURES/f"local_{name}_waterfall.png",bbox_inches="tight"); plt.close()
+        plt.figure(figsize=(10,6),dpi=220); shap.plots.waterfall(ex[i],max_display=15,show=False); plt.title(f"Local SHAP: {name} incident (MoE meta head output)"); plt.tight_layout(); plt.savefig(FIGURES/f"local_{name}_waterfall.png",bbox_inches="tight"); plt.close()
 
     # True horizon-specific models. Exclude rows censored before each horizon.
     human=[c for c in groups["interpretable"] if c in cols]
-    top_human=[c for c in imp[imp.feature.isin(human)].feature.head(20)]
+    meta_val = meta[meta.chrono_split.eq("val")].iloc[:1500]
+    sel = pd.Series(np.abs(explainer.shap_values(meta_val[cols])).mean(0), index=cols).sort_values(ascending=False)
+    top_human = [c for c in sel.index if c in human and c in df.columns][:20]
+
     dyn=[]; horizon_metrics=[]
     for t in HORIZONS:
         mtr,ytr=observable_horizon(train,t); mte,yte=observable_horizon(sample,t)

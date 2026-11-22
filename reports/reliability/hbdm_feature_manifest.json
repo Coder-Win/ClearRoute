@@ -1,8 +1,5 @@
 {
   "retained_features": [
-    "raw_tabular_completeness",
-    "sem_Description",
-    "sem_attempts_json",
     "sem_debris",
     "sem_debris__unknown",
     "sem_disabled_vehicle",
@@ -29,7 +26,10 @@
     "sem_incident_type_group_score",
     "sem_injury__confirmed",
     "sem_injury__not_reported",
-    "sem_injury__suspected"
+    "sem_injury__suspected",
+    "sem_injury__unknown",
+    "sem_lanes_blocked",
+    "sem_lanes_blocked__unknown"
   ],
   "n_train": 53039,
   "n_test": 7577,

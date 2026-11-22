@@ -77,7 +77,9 @@
 
 
 """Weibull/Lognormal AFT association analysis and SHAP consistency checks."""
+
 from __future__ import annotations
+import json
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -113,7 +115,10 @@ def coef_table(model,param):
 def main():
     banner("Traditional HBDM association analysis")
     df,groups=load_data(); train=split_frame(df,"train"); test=split_frame(df,"test")
-    cols=select_columns(train,groups["struct"]+groups["sem"])
+    manifest = json.load(open(PROJECT_ROOT / "models" / "moe" / "feature_manifest.json"))
+    allowed = set(groups["struct"] + groups["sem"])
+    raw_feats = [c for c in manifest["meta_feature_names"] if c in allowed]
+    cols = select_columns(train, raw_feats)
     Xtr,med,sc=prep(train,cols,fit=True); Xte=prep(test,cols,med,sc)
     Xtr["T"]=train.time_lower.to_numpy(); Xtr["E"]=train.event_observed.to_numpy(); Xte["T"]=test.time_lower.to_numpy(); Xte["E"]=test.event_observed.to_numpy()
     models={"Weibull":WeibullAFTFitter(penalizer=.05),"LogNormal":LogNormalAFTFitter(penalizer=.05)}
