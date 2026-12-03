@@ -1,0 +1,15 @@
+num_vehicles,avg_travel_time_sec,total_delay_sec,throughput_vehicles,mean_queue_length,congestion_shift_index_csi,udr,mdr,mean_rerouting_regret_sec,max_saturation_pct,mean_saturation_pct,Experiment
+60.0,179.08,2323.04,60.0,47.6,0.1909,0.0,0.9,3.79,191.68,91.16,Ablation_A_TravelTimeOnly
+60.0,244.62,1307.31,60.0,8.38,0.1477,0.1,0.1167,85.1,129.75,71.43,Ablation_A_TimePlusCapacity
+60.0,253.07,1336.18,60.0,8.23,0.1479,0.1,0.0,93.76,129.65,71.45,Ablation_A_TimeCapPersistence
+60.0,244.62,1307.31,60.0,8.38,0.1477,0.1,0.1167,85.1,129.75,71.43,Ablation_B_DropPersistence
+60.0,218.39,2145.93,60.0,24.5,0.177,0.1,0.0,62.33,135.45,69.47,Ablation_B_DropLoad
+60.0,255.16,1347.34,60.0,8.27,0.1481,0.1,0.0,95.86,129.62,71.57,Ablation_B_DropDistance
+60.0,218.39,2145.93,60.0,24.5,0.177,0.1,0.0,62.33,135.45,69.47,Ablation_C_NoBalancing
+60.0,232.99,1371.46,60.0,13.62,0.1497,0.1,0.0667,70.18,129.5,78.84,Ablation_C_PopularityBalancing
+60.0,253.07,1336.18,60.0,8.23,0.1479,0.1,0.0,93.76,129.65,71.45,Ablation_C_EBKSPBalancing
+60.0,182.62,0.0,60.0,0.0,0.0391,0.1,0.0,36.44,59.85,34.9,Ablation_D_StaticGraph
+60.0,253.07,1336.18,60.0,8.23,0.1479,0.1,0.0,93.76,129.65,71.45,Ablation_D_DynamicGraph
+60.0,253.07,1336.18,60.0,8.23,0.1479,0.1,0.0,93.76,129.65,71.45,Ablation_E_AlwaysReroute
+60.0,253.07,1336.18,60.0,8.23,0.1479,0.1,0.0,93.76,129.65,71.45,Ablation_E_IncidentExists
+60.0,253.07,1336.18,60.0,8.23,0.1479,0.1,0.0,93.76,129.65,71.45,Ablation_E_PersistenceAware
