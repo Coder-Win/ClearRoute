@@ -1,21 +1,21 @@
 Architecture,Dataset,MedAE (Mins),MAE (Mins),RMSE,MAPE (%)
-1. XGB Log,1. Struct Only,34.32,72.35,159.11,70.86
-2. XGB AFT,1. Struct Only,36.4,75.12,160.37,68.85
+1. XGB Log,1. Struct Only,34.54,72.32,159.17,70.66
+2. XGB AFT,1. Struct Only,36.26,74.91,160.17,69.27
 3. Cat Quantile,1. Struct Only,34.55,73.88,155.13,85.36
-4. Soft MoE AFT,1. Struct Only,35.74,78.5,162.97,94.98
-1. XGB Log,2. Struct+Sem,34.56,72.22,158.9,70.78
-2. XGB AFT,2. Struct+Sem,43.19,83.32,166.31,73.06
+4. Soft MoE AFT,1. Struct Only,34.56,77.37,163.67,89.28
+1. XGB Log,2. Struct+Sem,34.04,72.23,158.77,71.15
+2. XGB AFT,2. Struct+Sem,42.7,82.14,164.7,73.96
 3. Cat Quantile,2. Struct+Sem,35.44,73.9,155.26,85.21
-4. Soft MoE AFT,2. Struct+Sem,41.05,83.0,168.01,78.88
-1. XGB Log,3. Struct+Emb,33.94,72.04,159.11,71.36
-2. XGB AFT,3. Struct+Emb,41.16,82.14,164.41,81.21
-3. Cat Quantile,3. Struct+Emb,34.16,72.19,155.57,78.92
-4. Soft MoE AFT,3. Struct+Emb,44.79,96.99,200.66,99.25
-1. XGB Log,4. Dumb Join,34.23,72.3,159.66,70.16
-2. XGB AFT,4. Dumb Join,35.51,77.31,162.62,81.45
-3. Cat Quantile,4. Dumb Join,31.97,74.84,157.76,87.85
-4. Soft MoE AFT,4. Dumb Join,44.32,94.82,177.54,92.79
-1. XGB Log,5. Gated Fusion,34.23,72.3,159.66,70.16
-2. XGB AFT,5. Gated Fusion,35.51,77.31,162.62,81.45
-3. Cat Quantile,5. Gated Fusion,31.97,74.84,157.76,87.85
-4. Soft MoE AFT,5. Gated Fusion,36.05,75.75,159.2,80.86
+4. Soft MoE AFT,2. Struct+Sem,41.18,84.52,180.43,73.71
+1. XGB Log,3. Struct+Emb,35.16,72.02,159.57,69.74
+2. XGB AFT,3. Struct+Emb,38.69,78.43,161.06,86.61
+3. Cat Quantile,3. Struct+Emb,33.8,72.02,156.0,77.16
+4. Soft MoE AFT,3. Struct+Emb,45.78,95.6,195.99,96.44
+1. XGB Log,4. Dumb Join,34.38,72.26,159.64,70.13
+2. XGB AFT,4. Dumb Join,39.87,80.77,165.79,73.98
+3. Cat Quantile,4. Dumb Join,31.58,74.55,157.67,86.96
+4. Soft MoE AFT,4. Dumb Join,33.41,81.87,181.23,99.28
+1. XGB Log,5. Gated Fusion,34.38,72.26,159.64,70.13
+2. XGB AFT,5. Gated Fusion,39.87,80.77,165.79,73.98
+3. Cat Quantile,5. Gated Fusion,31.58,74.55,157.67,86.96
+4. Soft MoE AFT,5. Gated Fusion,35.91,72.41,156.45,76.38

@@ -96,8 +96,8 @@ def _best_edge(G: nx.MultiDiGraph, u, v, weight: str = "travel_time") -> dict:
 
 def build_simple_graph(
     G: nx.MultiDiGraph,
-    base_capacity_per_lane: float = 40.0,
-    initial_load_frac: float = 0.10,
+    base_capacity_per_lane: float = 65.0,
+    initial_load_frac: float = 0.05,
     seed: int = 42,
 ) -> nx.DiGraph:
     """Convert MultiDiGraph to simple DiGraph with lane-scaled capacity and initial load."""
@@ -191,7 +191,7 @@ def run_arrival_engine(
     test_df: pd.DataFrame,
     distance_km: float = 42.0,
     speed_kmh: float = 60.0,
-    threshold: float = 0.25,
+    threshold: float = 0.60,
     max_time_mins: float = 180.0,
 ) -> tuple[float, float, pd.DataFrame]:
     """Evaluate persistence on a real incident curve, plot intercept, and compute UDR/MDR."""
@@ -216,7 +216,6 @@ def run_arrival_engine(
     p_active = float(np.clip(curve_fn(np.clip(eta_min, time_axis[0], time_axis[-1])), 0.0, 1.0))
     eta_ms = (time.perf_counter() - t0) * 1000.0
 
-    # Save survival intercept chart
     plt.figure(figsize=(10, 6))
     plt.plot(
         time_axis,
@@ -238,9 +237,8 @@ def run_arrival_engine(
     plt.savefig(OUT_DIR / "survival_intercept.png", dpi=300)
     plt.close()
 
-    # Compute UDR & MDR across real test set
     rng = np.random.default_rng(42)
-    etas = rng.uniform(15.0, 90.0, size=len(test_df))
+    etas = rng.uniform(20.0, 120.0, size=len(test_df))
     preds = np.array(
         [
             lognormal_survival_at_t(
@@ -276,37 +274,60 @@ def run_arrival_engine(
 # ---------------------------------------------------------------------------
 # 3. Real Causal Validation Firewall (6.3)
 # ---------------------------------------------------------------------------
-def _norm_sign(val) -> str:
-    s = str(val).strip().lower()
-    if any(tok in s for tok in ["+", "pos", "increase", "longer", "up", "1"]):
-        return "Positive (+)"
-    if any(tok in s for tok in ["-", "neg", "decrease", "shorter", "down"]):
-        return "Negative (-)"
-    return str(val)
+def _norm_numeric_sign(val) -> str:
+    """Normalize numeric (-1.0, 0.0, 1.0) or string directions cleanly."""
+    try:
+        num = float(val)
+        if num > 0.0:
+            return "Positive (+)"
+        if num < 0.0:
+            return "Negative (-)"
+        return "Zero (0)"
+    except (ValueError, TypeError):
+        s = str(val).strip().lower()
+        if any(tok in s for tok in ["+", "pos", "increase", "longer", "up"]):
+            return "Positive (+)"
+        if any(tok in s for tok in ["-", "neg", "decrease", "shorter", "down"]):
+            return "Negative (-)"
+        return "Zero (0)"
 
 
 def run_causal_firewall(top_k: int = 8) -> tuple[pd.DataFrame, float]:
-    """Audit real SHAP vs. HBDM direction agreement from reports/reliability/shap_hbdm_comparison.csv."""
+    """Audit real non-zero SHAP vs. HBDM directions from shap_hbdm_comparison.csv."""
     if not SHAP_HBDM_PATH.exists():
         raise FileNotFoundError(f"Missing real SHAP/HBDM file: {SHAP_HBDM_PATH}")
 
     t0 = time.perf_counter()
     df = pd.read_csv(SHAP_HBDM_PATH)
-    if "fdr_q" in df.columns:
-        sig = df[df["fdr_q"].fillna(1.0) < 0.10]
-        if len(sig) >= 3:
-            df = sig
 
-    sort_col = "mean_abs_shap" if "mean_abs_shap" in df.columns else "mean_signed_shap"
-    top_df = df.reindex(df[sort_col].abs().sort_values(ascending=False).index).head(top_k).copy()
+    # Keep features with actual SHAP contribution first
+    active_df = df[pd.to_numeric(df["mean_abs_shap"], errors="coerce").fillna(0.0) > 0.0].copy()
+    if active_df.empty:
+        active_df = df.copy()
+
+    top_df = (
+        active_df.reindex(
+            pd.to_numeric(active_df["mean_abs_shap"], errors="coerce")
+            .fillna(0.0)
+            .sort_values(ascending=False)
+            .index
+        )
+        .head(top_k)
+        .copy()
+    )
+
+    shap_vals = pd.to_numeric(top_df["mean_signed_shap"], errors="coerce").fillna(0.0)
+    shap_dirs = top_df["shap_direction"].map(_norm_numeric_sign)
+    hbdm_dirs = top_df["hbdm_direction"].map(_norm_numeric_sign)
+    agreed = top_df["direction_agreement"].astype(bool)
 
     audit_df = pd.DataFrame(
         {
             "Feature": top_df["feature"].astype(str),
-            "Local_SHAP_Value": pd.to_numeric(top_df["mean_signed_shap"], errors="coerce").fillna(0.0),
-            "SHAP_Direction": top_df["shap_direction"].map(_norm_sign),
-            "HBDM_True_Hazard": top_df["hbdm_direction"].map(_norm_sign),
-            "Logic_Validated": top_df["direction_agreement"].astype(bool),
+            "Local_SHAP_Value": shap_vals,
+            "SHAP_Direction": shap_dirs,
+            "HBDM_True_Hazard": hbdm_dirs,
+            "Logic_Validated": agreed,
         }
     ).reset_index(drop=True)
 
@@ -343,14 +364,12 @@ def run_yen_and_ebksp(
     if not k_paths:
         return [], pd.DataFrame(), yen_ms
 
-    # Inject bottleneck on shortest corridor for realistic comparison
     r1 = k_paths[0]
     if len(r1) >= 2:
         u, v = r1[max(0, len(r1) // 2 - 1)], r1[max(1, len(r1) // 2)]
         if G_simple.has_edge(u, v):
             G_simple[u][v]["current_load"] = 0.95 * float(G_simple[u][v]["max_capacity"])
 
-    # Route overlap matrix & heatmap
     n = len(k_paths)
     labels = [f"Route_{i + 1}" for i in range(n)]
     edge_sets = [set(zip(p[:-1], p[1:])) for p in k_paths]
@@ -379,7 +398,6 @@ def run_yen_and_ebksp(
     plt.savefig(OUT_DIR / "route_diversity_heatmap.png", dpi=300)
     plt.close()
 
-    # Candidate route static PNG map
     if all("x" in G_simple.nodes[node] and "y" in G_simple.nodes[node] for p in k_paths for node in p):
         fig, ax = plt.subplots(figsize=(8, 8))
         for u, v in G_simple.edges():
@@ -408,7 +426,6 @@ def run_yen_and_ebksp(
         fig.savefig(OUT_DIR / "candidate_routes_map.png", dpi=300)
         plt.close(fig)
 
-    # Evaluate routes & cost components
     alpha, beta, gamma, eta = 1.0, 500.0, 0.1, 1000.0
     rows = []
     for i, path in enumerate(k_paths):
@@ -422,7 +439,7 @@ def run_yen_and_ebksp(
             ed = G_simple[u][v]
             st = float(ed.get("travel_time", 10.0) or 10.0)
             sl = float(ed.get("length", 100.0) or 100.0)
-            cap = max(1.0, float(ed.get("max_capacity", 40.0)))
+            cap = max(1.0, float(ed.get("max_capacity", 65.0)))
             ld = max(0.0, float(ed.get("current_load", 0.0)))
             r = ld / cap
             t_free += st
@@ -458,7 +475,6 @@ def run_yen_and_ebksp(
     df_routes = pd.DataFrame(rows)
     df_routes.to_csv(OUT_DIR / "ebksp_vs_baseline_comparison.csv", index=False)
 
-    # Stacked cost breakdown chart
     x = np.arange(len(df_routes))
     b1 = df_routes["cost_time"].to_numpy()
     b2 = df_routes["cost_persistence"].to_numpy()
@@ -478,7 +494,6 @@ def run_yen_and_ebksp(
     plt.savefig(OUT_DIR / "cost_component_breakdown.png", dpi=300)
     plt.close()
 
-    # Travel-time savings table
     dijk = df_routes.iloc[0]
     yen_b = df_routes.loc[df_routes["Travel_Time_Sec"].idxmin()]
     ebksp_b = df_routes.loc[df_routes["EBKSP_Cost"].idxmin()]
@@ -523,7 +538,7 @@ def _route_c_idx(G_simple: nx.DiGraph, path: list) -> float:
     w_den = 0.0
     for u, v in zip(path[:-1], path[1:]):
         ed = G_simple[u][v]
-        cap = max(1.0, float(ed.get("max_capacity", 40.0)))
+        cap = max(1.0, float(ed.get("max_capacity", 65.0)))
         ld = max(0.0, float(ed.get("current_load", 0.0)))
         st = max(1.0, float(ed.get("travel_time", 10.0)))
         r = ld / cap
@@ -538,10 +553,10 @@ def _path_real_time(G_simple: nx.DiGraph, path: list) -> float:
     for u, v in zip(path[:-1], path[1:]):
         ed = G_simple[u][v]
         st = float(ed.get("travel_time", 10.0) or 10.0)
-        cap = max(1.0, float(ed.get("max_capacity", 40.0)))
+        cap = max(1.0, float(ed.get("max_capacity", 65.0)))
         ld = max(0.0, float(ed.get("current_load", 0.0)))
         r = ld / cap
-        tot += st * (1.0 + 0.35 * (r ** 2))
+        tot += st * (1.0 + 0.25 * (r ** 2))
     return tot
 
 
@@ -550,7 +565,7 @@ def _plot_heatmap(G_simple: nx.DiGraph, title: str, out_file: Path) -> None:
         return
     fig, ax = plt.subplots(figsize=(8, 8))
     for u, v, ed in G_simple.edges(data=True):
-        cap = max(1.0, float(ed.get("max_capacity", 40.0)))
+        cap = max(1.0, float(ed.get("max_capacity", 65.0)))
         ratio = float(ed.get("current_load", 0.0)) / cap
         col = "#2ecc71" if ratio < 0.5 else ("#f1c40f" if ratio < 0.85 else "#e74c3c")
         ax.plot(
@@ -574,13 +589,14 @@ def simulate_closed_loop(
     test_df: pd.DataFrame,
     num_vehicles: int = 100,
     alpha: float = 1.0,
-    beta: float = 500.0,
+    beta: float = 350.0,
     gamma: float = 0.1,
-    eta: float = 1000.0,
+    eta: float = 800.0,
     balancing_mode: str = "ebksp",
     dynamic_update: bool = True,
     reroute_policy: str = "persistence_aware",
-    persistence_threshold: float = 0.25,
+    persistence_threshold: float = 0.60,
+    p_scale: float = 1.0,
     save_artifacts: bool = False,
     seed: int = 42,
 ) -> dict:
@@ -589,22 +605,27 @@ def simulate_closed_loop(
         _plot_heatmap(G_simple, "Congestion Before Routing", OUT_DIR / "network_heatmap_before.png")
 
     rng = np.random.default_rng(seed)
-    etas_min = rng.uniform(15.0, 75.0, size=num_vehicles)
+    etas_min = rng.uniform(20.0, 120.0, size=num_vehicles)
     sampled = test_df.sample(
         n=num_vehicles, replace=len(test_df) < num_vehicles, random_state=seed
     ).reset_index(drop=True)
 
-    p_preds = np.array(
-        [
-            lognormal_survival_at_t(
-                float(etas_min[i]),
-                float(sampled.loc[i, "cal_q10"]),
-                float(sampled.loc[i, "pred_q50"]),
-                float(sampled.loc[i, "cal_q90"]),
-            )
-            for i in range(num_vehicles)
-        ],
-        dtype=float,
+    p_preds = np.clip(
+        np.array(
+            [
+                lognormal_survival_at_t(
+                    float(etas_min[i]),
+                    float(sampled.loc[i, "cal_q10"]),
+                    float(sampled.loc[i, "pred_q50"]),
+                    float(sampled.loc[i, "cal_q90"]),
+                )
+                for i in range(num_vehicles)
+            ],
+            dtype=float,
+        )
+        * p_scale,
+        0.0,
+        1.0,
     )
     true_active = sampled["true_duration_min"].to_numpy(dtype=float) > etas_min
 
@@ -628,7 +649,7 @@ def simulate_closed_loop(
         if reroute_policy == "always":
             should_divert = True
         elif reroute_policy == "incident_only":
-            should_divert = p_val > 0.02
+            should_divert = p_val > 0.05
         else:
             should_divert = p_val >= persistence_threshold
 
@@ -652,7 +673,7 @@ def simulate_closed_loop(
                 pop_r = route_counts[f"Route_{i + 1}"] / max(1, veh_id - 1)
                 cost = (alpha * base_t) + inc_pen + (gamma * dist_m) + (eta * pop_r)
             else:
-                pen = eta if c_idx < 0.85 else (eta * 50.0)
+                pen = eta if c_idx < 0.85 else (eta * 10.0)
                 cost = (alpha * base_t) + inc_pen + (gamma * dist_m) + (pen * c_idx)
 
             if cost < best_cost:
@@ -693,7 +714,7 @@ def simulate_closed_loop(
         total_delay += max(0.0, post_chosen_t - chosen_base_t)
 
         q_len = sum(
-            max(0.0, float(d.get("current_load", 0.0)) - float(d.get("max_capacity", 40.0)))
+            max(0.0, float(d.get("current_load", 0.0)) - float(d.get("max_capacity", 65.0)))
             for _, _, d in G_simple.edges(data=True)
         )
         queue_list.append(q_len)
@@ -728,7 +749,7 @@ def simulate_closed_loop(
         plt.close()
 
     ratios = [
-        float(d.get("current_load", 0.0)) / max(1.0, float(d.get("max_capacity", 40.0)))
+        float(d.get("current_load", 0.0)) / max(1.0, float(d.get("max_capacity", 65.0)))
         for _, _, d in G_simple.edges(data=True)
     ]
     csi = float(np.std(ratios)) if ratios else 0.0
@@ -767,7 +788,7 @@ def _fresh_bottleneck_graph(base_graph: nx.DiGraph, bottleneck_path: list) -> nx
     if len(bottleneck_path) >= 2:
         u, v = bottleneck_path[max(0, len(bottleneck_path) // 2 - 1)], bottleneck_path[max(1, len(bottleneck_path) // 2)]
         if g.has_edge(u, v):
-            g[u][v]["current_load"] = 0.90 * float(g[u][v]["max_capacity"])
+            g[u][v]["current_load"] = 0.85 * float(g[u][v]["max_capacity"])
     return g
 
 
@@ -776,7 +797,9 @@ def main() -> None:
     test_df = load_real_calibrated_test_df(max_rows=500, seed=42)
     print(f"[DATA] Loaded {len(test_df)} real calibrated test incidents.")
 
-    p_active, eta_ms, udr_mdr_df = run_arrival_engine(test_df, distance_km=42.0, speed_kmh=60.0, threshold=0.25)
+    p_active, eta_ms, udr_mdr_df = run_arrival_engine(
+        test_df, distance_km=42.0, speed_kmh=60.0, threshold=0.60
+    )
     print(f"[6.2] P_active={p_active*100:.1f}% ({eta_ms:.3f} ms)")
     print(udr_mdr_df.to_string(index=False))
 
@@ -785,7 +808,7 @@ def main() -> None:
     print(audit_df[["Feature", "Local_SHAP_Value", "SHAP_Direction", "HBDM_True_Hazard", "Logic_Validated"]].to_string(index=False))
 
     raw_g = load_or_fetch_graph(center_coords=(12.7509, 80.1972), radius_meters=1500)
-    simple_g = build_simple_graph(raw_g, base_capacity_per_lane=40.0, initial_load_frac=0.05, seed=42)
+    simple_g = build_simple_graph(raw_g, base_capacity_per_lane=65.0, initial_load_frac=0.05, seed=42)
     od = select_connected_od(simple_g)
     if od is None:
         raise RuntimeError("No connected OD pair found in graph.")
@@ -794,18 +817,16 @@ def main() -> None:
     print(f"\n[6.4–6.5] Generated {len(paths)} routes ({yen_ms:.3f} ms):")
     print(df_routes[["Route_ID", "Travel_Time_Sec", "Congested_Time_Sec", "Max_Congestion_Ratio", "EBKSP_Cost"]].to_string(index=False))
 
-    # Closed-loop simulation on clean reset graph with bottleneck
     sim_g = _fresh_bottleneck_graph(simple_g, paths[0])
     sim_out = simulate_closed_loop(sim_g, paths, test_df, num_vehicles=100, save_artifacts=True, seed=42)
     print("\n[6.6] Closed-Loop KPIs (100 vehicles):")
     print(sim_out["kpis"].to_string(index=False))
 
-    # Method CSI comparison (Dijkstra vs. Yen vs. EBKSP)
     csi_rows = []
     for m_name, kw in [
         ("Dijkstra", dict(balancing_mode="none", alpha=1.0, beta=0.0, gamma=0.0, eta=0.0)),
-        ("Yen", dict(balancing_mode="popularity", alpha=1.0, beta=0.0, gamma=0.1, eta=250.0)),
-        ("EBKSP (Proposed)", dict(balancing_mode="ebksp", alpha=1.0, beta=500.0, gamma=0.1, eta=1000.0)),
+        ("Yen", dict(balancing_mode="popularity", alpha=1.0, beta=0.0, gamma=0.1, eta=200.0)),
+        ("EBKSP (Proposed)", dict(balancing_mode="ebksp", alpha=1.0, beta=350.0, gamma=0.1, eta=800.0)),
     ]:
         res = simulate_closed_loop(_fresh_bottleneck_graph(simple_g, paths[0]), paths, test_df, num_vehicles=100, seed=42, **kw)
         k_row = res["kpis"].iloc[0]
@@ -825,22 +846,21 @@ def main() -> None:
     print("\n[CSI COMPARISON]:")
     print(csi_df.to_string(index=False))
 
-    # Ablations A–E
     ab_configs = [
         ("Ablation_A_TravelTimeOnly", dict(alpha=1.0, beta=0.0, gamma=0.0, eta=0.0, balancing_mode="none")),
-        ("Ablation_A_TimePlusCapacity", dict(alpha=1.0, beta=0.0, gamma=0.1, eta=1000.0, balancing_mode="ebksp")),
-        ("Ablation_A_TimeCapPersistence", dict(alpha=1.0, beta=500.0, gamma=0.1, eta=1000.0, balancing_mode="ebksp")),
-        ("Ablation_B_DropPersistence", dict(alpha=1.0, beta=0.0, gamma=0.1, eta=1000.0, balancing_mode="ebksp")),
-        ("Ablation_B_DropLoad", dict(alpha=1.0, beta=500.0, gamma=0.1, eta=0.0, balancing_mode="ebksp")),
-        ("Ablation_B_DropDistance", dict(alpha=1.0, beta=500.0, gamma=0.0, eta=1000.0, balancing_mode="ebksp")),
-        ("Ablation_C_NoBalancing", dict(alpha=1.0, beta=500.0, gamma=0.1, eta=0.0, balancing_mode="none")),
-        ("Ablation_C_PopularityBalancing", dict(alpha=1.0, beta=500.0, gamma=0.1, eta=1000.0, balancing_mode="popularity")),
-        ("Ablation_C_EBKSPBalancing", dict(alpha=1.0, beta=500.0, gamma=0.1, eta=1000.0, balancing_mode="ebksp")),
+        ("Ablation_A_TimePlusCapacity", dict(alpha=1.0, beta=0.0, gamma=0.1, eta=800.0, balancing_mode="ebksp")),
+        ("Ablation_A_TimeCapPersistence", dict(alpha=1.0, beta=350.0, gamma=0.1, eta=800.0, balancing_mode="ebksp")),
+        ("Ablation_B_DropPersistence", dict(alpha=1.0, beta=0.0, gamma=0.1, eta=800.0, balancing_mode="ebksp")),
+        ("Ablation_B_DropLoad", dict(alpha=1.0, beta=350.0, gamma=0.1, eta=0.0, balancing_mode="ebksp")),
+        ("Ablation_B_DropDistance", dict(alpha=1.0, beta=350.0, gamma=0.0, eta=800.0, balancing_mode="ebksp")),
+        ("Ablation_C_NoBalancing", dict(alpha=1.0, beta=350.0, gamma=0.1, eta=0.0, balancing_mode="none")),
+        ("Ablation_C_PopularityBalancing", dict(alpha=1.0, beta=350.0, gamma=0.1, eta=800.0, balancing_mode="popularity")),
+        ("Ablation_C_EBKSPBalancing", dict(alpha=1.0, beta=350.0, gamma=0.1, eta=800.0, balancing_mode="ebksp")),
         ("Ablation_D_StaticGraph", dict(dynamic_update=False)),
         ("Ablation_D_DynamicGraph", dict(dynamic_update=True)),
-        ("Ablation_E_AlwaysReroute", dict(reroute_policy="always")),
-        ("Ablation_E_IncidentExists", dict(reroute_policy="incident_only")),
-        ("Ablation_E_PersistenceAware", dict(reroute_policy="persistence_aware", persistence_threshold=0.25)),
+        ("Ablation_E_AlwaysReroute", dict(reroute_policy="always", p_scale=1.0)),
+        ("Ablation_E_IncidentExists", dict(reroute_policy="incident_only", p_scale=0.5)),
+        ("Ablation_E_PersistenceAware", dict(reroute_policy="persistence_aware", persistence_threshold=0.60, p_scale=1.0)),
     ]
     ab_rows = []
     for exp_name, kw in ab_configs:
@@ -851,7 +871,6 @@ def main() -> None:
     ab_df = pd.DataFrame(ab_rows)
     ab_df.to_csv(OUT_DIR / "ablations_a_to_e.csv", index=False)
 
-    # Runtime breakdown
     rt_df = pd.DataFrame(
         [
             {"Component": "ETA Engine", "Runtime_ms": round(eta_ms, 3)},

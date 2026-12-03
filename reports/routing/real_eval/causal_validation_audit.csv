@@ -1,9 +1,4 @@
 Feature,Local_SHAP_Value,SHAP_Direction,HBDM_True_Hazard,Logic_Validated
-sem_injury__suspected,-0.007584636040229,Positive (+),Positive (+),False
-sem_emergency_response_mentioned,0.0,0.0,Positive (+),False
-sem_debris__unknown,0.0,0.0,Positive (+),False
-sem_incident_type__collision,0.0,0.0,Positive (+),False
-sem_incident_type__debris,0.0,0.0,Positive (+),False
-sem_incident_type__disabled_vehicle,0.0,0.0,Positive (+),False
-sem_full_road_blockage,0.0,0.0,Positive (+),False
-sem_incident_type__fire,0.0,0.0,Positive (+),False
+sem_incident_type_group_score,-0.0220560599319992,Negative (-),Negative (-),True
+sem_injury__suspected,-0.007584636040229,Negative (-),Positive (+),False
+sem_incident_type__spill,0.0010898733060042,Positive (+),Negative (-),False

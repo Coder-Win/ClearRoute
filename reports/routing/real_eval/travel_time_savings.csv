@@ -1,4 +1,4 @@
 Method,Selected_Route,Congested_Time_Sec,Saved_vs_Dijkstra_Sec,Saved_vs_Dijkstra_Pct
 Dijkstra (Shortest Free-Flow),Route_1,147.6,0.0,0.0
 Yen K-Shortest (Min Free-Flow),Route_1,147.6,0.0,0.0
-EBKSP (Proposed),Route_2,182.7,-35.1,-23.78
+EBKSP (Proposed),Route_2,182.6,-35.0,-23.71

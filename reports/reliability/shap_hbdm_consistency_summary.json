@@ -1,6 +1,6 @@
 {
-  "spearman_abs_effect_vs_shap": -0.121752576147021,
-  "spearman_p": 0.5215737535754053,
-  "direction_agreement_rate": 0.06666666666666667,
+  "spearman_abs_effect_vs_shap": -0.04485621226469194,
+  "spearman_p": 0.813924510872379,
+  "direction_agreement_rate": 0.03333333333333333,
   "conclusion": "Cross-method consistency only; not proof of causality."
 }
