@@ -1,2 +1,2 @@
 num_vehicles,avg_travel_time_sec,total_delay_sec,throughput_vehicles,mean_queue_length,congestion_shift_index_csi,udr,mdr,mean_rerouting_regret_sec,max_saturation_pct,mean_saturation_pct
-100,196.94,1206.5,100,24.5,0.1502,0.08,0.2,43.79,135.01,77.58
+100,195.91,1202.23,100,24.86,0.1505,0.08,0.21,42.73,136.17,77.55

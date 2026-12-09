@@ -1,4 +1,4 @@
 Feature,Local_SHAP_Value,SHAP_Direction,HBDM_True_Hazard,Logic_Validated
-sem_incident_type_group_score,-0.0220560599319992,Negative (-),Negative (-),True
-sem_injury__suspected,-0.007584636040229,Negative (-),Positive (+),False
-sem_incident_type__spill,0.0010898733060042,Positive (+),Negative (-),False
+sem_incident_type_group_score,-0.0142068264282592,Negative (-),Negative (-),True
+sem_full_road_blockage__unknown,-0.0022108607456298,Negative (-),Negative (-),True
+sem_incident_type__spill,0.0003000189278226,Positive (+),Negative (-),False

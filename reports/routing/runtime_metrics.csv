@@ -1,6 +1,6 @@
 Component,Runtime_ms
-ETA Engine,1.075
-SHAP Check,9.528
-Yen K Paths,0.534
-Cost Evaluation,8.342
-Graph Update,0.318
+ETA Engine,3.767
+SHAP Check,29.576
+Yen K Paths,15001.832
+Cost Evaluation,18.389
+Graph Update,0.763

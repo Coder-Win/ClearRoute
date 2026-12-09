@@ -495,7 +495,7 @@ def run_ablations_a_to_e(G_base: nx.DiGraph, paths: list[list]) -> pd.DataFrame:
         # Ablation E: Arrival-time rerouting trigger under mixed clearance regime (p_active=0.35)
         ("Ablation_E_AlwaysReroute", dict(reroute_policy="always", p_active=0.35)),
         ("Ablation_E_IncidentExists", dict(reroute_policy="incident_only", p_active=0.35)),
-        ("Ablation_E_PersistenceAware", dict(reroute_policy="persistence_aware", p_active=0.35, persistence_threshold=0.40)),
+        ("Ablation_E_PersistenceAware", dict(reroute_policy="persistence_aware", persistence_threshold=0.10, p_scale=1.0)),
     ]
 
     rows = []

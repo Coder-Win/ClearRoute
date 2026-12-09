@@ -1,4 +1,4 @@
-Method,CSI,Avg_Travel_Time_Sec,Total_Delay_Sec,UDR,MDR,Regret_Sec
-Dijkstra,0.1941,161.7,2134.29,0.0,0.7,0.3
-Yen,0.1634,174.63,1470.33,0.06,0.35,17.77
-EBKSP (Proposed),0.1502,196.94,1206.5,0.08,0.2,43.79
+Method,Avg_Travel_Time_Sec,Regret_Sec,CSI
+Dijkstra,274.94,93.56,0.1971
+Yen,227.92,48.18,0.1653
+EBKSP (Proposed),225.11,55.58,0.1526
