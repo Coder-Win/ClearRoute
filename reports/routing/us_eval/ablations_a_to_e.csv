@@ -1,0 +1,6 @@
+Ablation,Avg_Travel_Time_Sec,Total_Delay_Sec,CSI,UDR,MDR,Regret_Sec
+A_Full_EBKSP,523.96,3963.48,0.1698,0.21,0.0,8.56
+B_No_Persistence,555.98,7165.02,0.1768,0.21,0.19,40.3
+C_No_Capacity_Balance,634.64,15030.83,0.2745,0.01,0.0,120.87
+D_Static_P1,531.95,4761.98,0.1542,0.46,0.0,25.14
+E_Low_Persistence_Sensitivity,566.29,8195.88,0.1915,0.21,0.22,49.04

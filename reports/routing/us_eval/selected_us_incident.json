@@ -1,0 +1,16 @@
+{
+  "incident_id": "A-4841366",
+  "city_tag": "Dallas_US_Test",
+  "lat": 32.773165,
+  "lng": -96.78486,
+  "actual_duration_min": 112.82,
+  "pred_q10_min": 44.3,
+  "pred_q50_min": 90.69,
+  "pred_q90_min": 358.75,
+  "abs_error_min": 22.13,
+  "aft_scale": 0.68,
+  "gate_status": "PREDICT",
+  "selection_policy": "unbiased_random_seed_42",
+  "source": "calibrated_test_predictions.parquet",
+  "graph_cache_path": "C:\\Programming\\clear-route\\data\\cache\\osm_us_32p7732_m96p7849_2500m.graphml"
+}

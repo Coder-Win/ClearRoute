@@ -1,0 +1,6 @@
+Horizon_Min,P_Active,Active_Gate,Top_Route,Top_Cost,Route_1_Cost,Route_2_Cost
+22.7,0.885,True,Route_3,1.064,1.621,1.085
+58.9,0.654,True,Route_3,1.064,1.459,1.085
+90.7,0.5,True,Route_3,1.064,1.351,1.085
+113.4,0.419,True,Route_3,1.064,1.294,1.085
+149.6,0.324,False,Route_1,1.001,1.001,1.073

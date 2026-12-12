@@ -1,0 +1,2 @@
+Method,num_vehicles,Avg_Travel_Time_Sec,Total_Delay_Sec,Throughput_Vehicles,Mean_Queue_Length,CSI,UDR,MDR,Regret_Sec
+EBKSP (Proposed),100,512.43,2503.77,100,1.58,0.0959,0.04,0.0,3.62

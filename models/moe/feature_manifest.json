@@ -84,7 +84,7 @@
     "struct_Sunrise_Sunset",
     "struct_event_year"
   ],
-  "blend_weight_aft": 0.04,
+  "blend_weight_aft": 0.09,
   "aft_scale": 0.35,
   "final_prediction": "blend_weight_aft * aft_head + (1 - blend_weight_aft) * catboost_mae_head",
   "n_calib_rows": 7577

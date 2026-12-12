@@ -1,2 +1,2 @@
 method,target_coverage,q_log,rank,test_lower_bound_coverage
-split_conformal_one_sided_exact_outcomes,0.8,0.8758131719623803,6044,0.7886146496815286
+split_conformal_one_sided_exact_outcomes,0.8,0.6559689029195863,6044,0.833864118895966

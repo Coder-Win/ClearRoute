@@ -1,0 +1,4 @@
+Method,Incidents_N,Avg_TT_Mean_Sec,Avg_TT_Std_Sec,Total_Delay_Mean_Sec,CSI_Mean,UDR_Mean,MDR_Mean,Regret_Mean_Sec
+Dijkstra,10,666.37,41.12,17897.49,0.2299,0.0,0.539,149.41
+Yen,10,528.33,7.5,4093.33,0.1512,0.461,0.0,20.01
+EBKSP (Proposed),10,526.2,13.16,3880.81,0.1751,0.196,0.01,14.57

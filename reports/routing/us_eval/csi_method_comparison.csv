@@ -1,0 +1,4 @@
+Method,Avg_Travel_Time_Sec,Regret_Sec,CSI
+Dijkstra,622.72,113.13,0.1351
+Yen,522.24,17.58,0.077
+EBKSP (Proposed),512.43,3.62,0.0959

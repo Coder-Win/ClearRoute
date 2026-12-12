@@ -1,0 +1,21 @@
+{
+  "random_seed": 42,
+  "bootstrap_resamples": 1000,
+  "python_version": "3.12.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy_version": "2.5.2",
+  "pandas_version": "2.3.3",
+  "split_row_counts": {
+    "train": 53039,
+    "val": 7577,
+    "calib": 7577,
+    "test": 7577
+  },
+  "conformal_config": {
+    "coverage_target": 0.8,
+    "q_hat_minutes": -12.17999771207571,
+    "finite_sample_rank": 6044,
+    "calibration_exact_n": 7553,
+    "calibration_censored_n": 24
+  }
+}

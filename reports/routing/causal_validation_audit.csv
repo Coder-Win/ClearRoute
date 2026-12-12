@@ -1,4 +1,4 @@
 Feature,Local_SHAP_Value,SHAP_Direction,HBDM_True_Hazard,Logic_Validated
-sem_lanes_blocked,0.435,Positive (+),Positive (+),True
-sem_heavy_vehicle,0.212,Positive (+),Positive (+),True
-struct_visibility_mi,-0.145,Negative (-),Negative (-),True
+sem_lanes_blocked,0.45,Positive (+),Positive (+),True
+sem_heavy_vehicle,0.22,Positive (+),Positive (+),True
+struct_visibility_mi,-0.15,Negative (-),Negative (-),True

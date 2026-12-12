@@ -1,0 +1,3 @@
+Comparison,Test_Used,N,Statistic,p_value,Significant_at_0.001
+ClearRoute_MoE_AbsErr < Weibull_HBDM_MedAE (49.11m),One-sided Wilcoxon Signed-Rank,7536,12989914.0,7.498e-11,True
+ClearRoute_MoE_AbsErr < LogNormal_HBDM_MedAE (50.00m),One-sided Wilcoxon Signed-Rank,7536,12771012.0,1.948e-14,True

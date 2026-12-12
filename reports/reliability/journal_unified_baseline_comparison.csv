@@ -1,0 +1,5 @@
+Category,Method,Test_Coverage_Pct,MedAE_min,MAE_min,RMSE_min,MedAE_Improv_vs_Weibull_Pct
+Classical HBDM,Weibull HBDM,100.0,49.1138,74.5074,,0.0
+Classical HBDM,LogNormal HBDM,100.0,49.9968,73.4891,,-1.8
+Proposed (ClearRoute),ClearRoute MoE (Unfiltered),100.0,35.58,68.9439,126.0369,27.56
+Proposed (ClearRoute),ClearRoute MoE + Reliability Gate (PREDICT),89.09,31.8297,65.9594,123.1352,35.19
