@@ -1,0 +1,6 @@
+field,full_matches,train_only_matches,train_rows_changed
+City,75770,1,53038
+County,75770,140,52941
+State,75770,0,53039
+Street,75770,78,53030
+Weather_Condition,75770,1559,51937

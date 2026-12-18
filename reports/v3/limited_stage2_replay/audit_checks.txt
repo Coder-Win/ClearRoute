@@ -1,0 +1,24 @@
+age_min changed 0 maximum absolute minutes 0.0 max local float spacings 0.0
+approach_min changed 20 maximum absolute minutes 1.7763568394002505e-15 max local float spacings 2.0
+break_even_remaining_min changed 12 maximum absolute minutes 3.552713678800501e-15 max local float spacings 2.0
+observed_remaining_min changed 108 maximum absolute minutes 1.4210854715202004e-14 max local float spacings 2.0
+Distinct affected rows 132
+Minimum distance of observed remaining time from break-even (min) 0.003733972253149531
+Gate counts {'PREDICT': 6746, 'PREDICT_WITH_REVIEW': 707, 'ABSTAIN': 124}
+demo density range 539.6176470588235 1242.7058823529412 outside [0,1] 7577
+routing density range 0.0 0.25 outside [0,1] 0
+Demo point differs by >1 min from pred_aft_time 7505
+Demo point differs by >1 min from pred_q50 7155
+moe_split_predictions.csv AFT differences >1 min 7232
+unified_split_predictions.parquet AFT differences >1 min 7522
+Training follow-up parser differences 3944 max min 2.2737367544323206e-13
+ condition  cleared  stay  divert  sensitive  switches  residual_diverts  cleared_positive_wait  max_wait_error_s  max_bracket_min  min_oracle_gap_s
+         0     1562  1616    1406        416        34               401                      0      9.094947e-13     1.208417e-10          0.001042
+         1     1562  2103    1335          0         0                 0                      0      3.730349e-14     0.000000e+00          0.003946
+         2     1562  1813    1385        240         0               260                      0      4.547474e-13     1.099966e-10          0.004447
+         3     1562  2169    1269          0         0                 0                      0      0.000000e+00     0.000000e+00          0.004447
+         4     1562   600    1057       1781       121               666                     49      9.094947e-13     1.093734e-10          0.001087
+         5     1562  1713    1577        148         0               352                      0      4.547474e-13     7.381224e-11          0.001087
+remaining differing rows matching round-trip Stage 1 values, reference 6 replay 84
+approach differing rows matching round-trip Stage 1 values, reference 0 replay 20
+All 30,000 status states and 2,585 sensitive thresholds passed independent checks.

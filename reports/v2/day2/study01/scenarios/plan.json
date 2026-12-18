@@ -1,0 +1,65 @@
+{
+  "eligible": [
+    "A-4841366",
+    "A-3916434",
+    "A-4299372",
+    "A-4552245",
+    "A-4842117",
+    "A-4864415",
+    "A-5048887",
+    "A-5244714",
+    "A-535996",
+    "A-5448929"
+  ],
+  "pilot": [
+    "A-4841366",
+    "A-3916434",
+    "A-4299372"
+  ],
+  "expanded": [
+    "A-4841366",
+    "A-3916434",
+    "A-4299372",
+    "A-4552245",
+    "A-4842117",
+    "A-4864415",
+    "A-5048887",
+    "A-5244714",
+    "A-535996",
+    "A-5448929"
+  ],
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "pilot_seeds": [
+    42,
+    43,
+    44
+  ],
+  "vehicles": 100,
+  "window_min": 120,
+  "capacity_retained": [
+    0.35,
+    0.65
+  ],
+  "ambient_multipliers": [
+    1.0,
+    0.75,
+    1.25
+  ],
+  "scale": 0.82,
+  "scale_sensitivity": 0.72,
+  "zero_observation_lag": true,
+  "reference": "status",
+  "clearance_proxy": "reported event duration",
+  "graph": "osm_us_32p7732_m96p7849_2500m.graphml",
+  "predictions": "calibrated_test_predictions.parquet",
+  "sha256": {
+    "graph": "39fe5a2e1723238c7af88de381e69c1e24e4ac48929f0bcbcde8b8d14b711d7d",
+    "predictions": "35ffe824bc67f6075b3ddbe34e5cafd1107589911cdea8821d4da63d36979602"
+  }
+}

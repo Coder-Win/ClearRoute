@@ -1,0 +1,7 @@
+Matplotlib is building the font cache; this may take a moment.
+Verified 0
+Verified 1
+Verified 2
+Verified 3
+Verified 4
+Verified 5

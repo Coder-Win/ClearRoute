@@ -1,0 +1,42 @@
+test_forecast_and_units (test_day2.CommonTests.test_forecast_and_units) ... ok
+test_identical_initial_states (test_day2.CommonTests.test_identical_initial_states) ... ok
+test_methods (test_day2.CommonTests.test_methods) ... ok
+test_reconstruct (test_day2.CommonTests.test_reconstruct) ... ok
+test_tie_and_direction (test_day2.CommonTests.test_tie_and_direction) ... ok
+test_conditional_quantiles_and_decisions (test_day2.QueueTests.test_conditional_quantiles_and_decisions) ... ok
+test_events_and_recovery (test_day2.QueueTests.test_events_and_recovery) ... ok
+test_no_demand_and_no_incident (test_day2.QueueTests.test_no_demand_and_no_incident) ... ok
+test_no_extra_bpr_charge (test_day2.QueueTests.test_no_extra_bpr_charge) ... ok
+test_overtaking_and_residual (test_day2.QueueTests.test_overtaking_and_residual) ... ok
+test_replay_and_nonoracle (test_day2.QueueTests.test_replay_and_nonoracle) ... ok
+test_assignments_exact (test_phase3a.Diagnostics.test_assignments_exact) ... ok
+test_conditional_and_reliability (test_phase3a.Diagnostics.test_conditional_and_reliability) ... ok
+test_conditional_floor (test_phase3a.Diagnostics.test_conditional_floor) ... ok
+test_direct_counts_and_signs (test_phase3a.Diagnostics.test_direct_counts_and_signs) ... ok
+test_distance_only_absolute (test_phase3a.Diagnostics.test_distance_only_absolute) ... ok
+test_preserve_discrete_and_nongeometric_fields (test_phase3a.Diagnostics.test_preserve_discrete_and_nongeometric_fields) ... ok
+test_aft_adapter_matches_original (test_phase3b.EmpiricalQueue.test_aft_adapter_matches_original) ... ok
+test_fresh_replay_reproducible_no_future_information (test_phase3b.EmpiricalQueue.test_fresh_replay_reproducible_no_future_information) ... ok
+test_full_fifo_expectation_and_recovery (test_phase3b.EmpiricalQueue.test_full_fifo_expectation_and_recovery) ... ok
+test_hand_calculation_with_ties (test_phase3b.ProductLimits.test_hand_calculation_with_ties) ... ok
+test_monotone_and_normalized (test_phase3b.ProductLimits.test_monotone_and_normalized) ... ok
+test_remaining_distribution_and_unresolved_mass (test_phase3b.ProductLimits.test_remaining_distribution_and_unresolved_mass) ... ok
+test_support_and_invalid_inputs (test_phase3b.ProductLimits.test_support_and_invalid_inputs) ... ok
+test_training_only_and_maturation (test_phase3b.ProductLimits.test_training_only_and_maturation) ... ok
+test_censored_known_positive_and_exact_boundary (test_phase3b_prediction.Evaluation.test_censored_known_positive_and_exact_boundary) ... ok
+test_weighted_calibration_and_probability_one (test_phase3b_prediction.Evaluation.test_weighted_calibration_and_probability_one) ... ok
+test_conditional_survival (test_routing_v2.PolicyTests.test_conditional_survival) ... ok
+test_expected_seconds_and_no_probability_threshold (test_routing_v2.PolicyTests.test_expected_seconds_and_no_probability_threshold) ... ok
+test_extreme_tails (test_routing_v2.PolicyTests.test_extreme_tails) ... ok
+test_reject_invalid_inputs (test_routing_v2.PolicyTests.test_reject_invalid_inputs) ... ok
+test_route_specific_entry_and_increment_only (test_routing_v2.PolicyTests.test_route_specific_entry_and_increment_only) ... ok
+test_clearance_at_entry_and_at_departure (test_routing_v2.SimulationTests.test_clearance_at_entry_and_at_departure) ... ok
+test_future_clearance_cannot_change_demand_or_preclearance_decisions (test_routing_v2.SimulationTests.test_future_clearance_cannot_change_demand_or_preclearance_decisions) ... ok
+test_cached_scenario_and_counterfactual_clearance (test_us_routing_v2.DallasTests.test_cached_scenario_and_counterfactual_clearance) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 4.773s
+
+OK
+[OUTPUT] Initialized dynamic state & US ambient traffic on 5301 edges in 162.9 ms.
+[OUTPUT] Initialized dynamic state & US ambient traffic on 5301 edges in 338.4 ms.

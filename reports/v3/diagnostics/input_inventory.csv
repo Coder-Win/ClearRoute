@@ -1,0 +1,17 @@
+file,sha256,rows,columns,missing_cells,unique,duplicate_id_rows,fused_overlap,test_overlap,raw_duration_mins_different,censor_flag_different,split_disagree,pred_q50_different,pred_aft_time_different
+data/processed/fused_multimodal_table.parquet,9a3cb8d8fe4773c405e4bd98b7db5d2970336e12c822dd0a8d1cf3e433f90c24,75770,153,1,75770.0,0.0,75770.0,7577.0,0.0,0.0,,,
+data/processed/structural_feature_table.parquet,f2d3ede580bf317e29741dc1e199b5d308072d9b0cd5044ee66bc6a255ae2e62,449669,39,162039,449669.0,0.0,75770.0,7577.0,0.0,0.0,,,
+data/processed/us_accidents_embeddings_85k.parquet,b04e2de7c846005157f53d74b53ecf7716d0a1241ceb6dc82044aa2ee5a86e62,75770,65,0,75770.0,0.0,75770.0,7577.0,,,,,
+data/processed/us_accidents_semantic_features_85k.parquet,a986235f65c7ad5f098473881481695fef8218119b32f36932df047a3d499c49,85000,50,0,85000.0,0.0,75770.0,7577.0,,,,,
+models/moe/meta_features.parquet,ee7b42627867241be6640b30895898e6f63223634400f4ad535b4c41bc4dae7b,22731,85,0,22731.0,0.0,22731.0,7577.0,,,0.0,,
+reports/phase0/keyword_baseline_predictions.csv,392ba17e92bee2ba37ea50b95d0efd5fb9122089fd96cd68fd1b384357aeb795,300,39,600,300.0,0.0,49.0,2.0,,,,,
+reports/phase0/tfidf_baseline_predictions.csv,b81ee5e05aa850d8fb105a47715d8df7bcbda91f08bdca3648eb2358f02699a3,300,37,600,300.0,0.0,49.0,2.0,,,,,
+reports/phase1/calibrated_test_predictions.csv,276324b607c40b768197f03423c0cdce65c032f7dbafaa0e72d20d82d16f9b9e,758,173,0,758.0,0.0,758.0,758.0,0.0,0.0,0.0,758.0,
+reports/phase1/final_gated_predictions.csv,ed8d657105c2910aacfc201e3b4967dae4c5d3e12d8009fde0601a5e510364fb,996,10,0,996.0,0.0,177.0,177.0,,0.0,,177.0,
+reports/phase1/final_gated_predictions_85k.csv,fbcb41e08f593b334255c7a9496f4dda4c176bd02276095999a5ed05a518bb95,7577,10,0,7577.0,0.0,7577.0,7577.0,,0.0,,7577.0,
+reports/phase1/moe_split_predictions.csv,6d737f33e7ab77d031ff074955c646c7b712914574785f808ead30311141e210,22731,8,0,22731.0,0.0,22731.0,7577.0,,0.0,0.0,7577.0,7497.0
+reports/reliability/calibrated_calib_predictions.parquet,9904bad8977fc0426dac627be576de88abcf0699ca9dd53f0d67e2fdfc08a936,7577,164,0,7577.0,0.0,7577.0,0.0,0.0,0.0,0.0,0.0,0.0
+reports/reliability/calibrated_test_predictions.parquet,35ffe824bc67f6075b3ddbe34e5cafd1107589911cdea8821d4da63d36979602,7577,164,0,7577.0,0.0,7577.0,7577.0,0.0,0.0,0.0,0.0,0.0
+reports/reliability/iowa_domain_shift_results.parquet,d0d866ac929bb3ffc704621997861c989fcc29f70e526a4085a8030b2374976b,627473,17,0,,,,,,,,,
+reports/reliability/reliability_gate_test_results.parquet,f6f06e297ad411cacb0700f8625bb92d08a830b6ca16bf7d395dce1706a76219,7577,176,0,7577.0,0.0,7577.0,7577.0,0.0,0.0,0.0,0.0,0.0
+reports/reliability/unified_split_predictions.parquet,9521fd527d1ec8dfffd38bb1f5a07af56881b137383e16bd3b5d0baca0657004,75770,6,0,75770.0,0.0,75770.0,7577.0,,,0.0,7577.0,7569.0

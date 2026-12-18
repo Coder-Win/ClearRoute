@@ -1,0 +1,3 @@
+sample,n,id_repeats,repeated_time_location,repeated_minute_grid,near_pairs,near_later_rows,near_same_text,near_cross_split,near_train_test
+structural,449669,0,0,0,1573,1532,710,0,0
+fused,75770,0,0,0,359,349,286,0,0

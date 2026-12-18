@@ -1,0 +1,8 @@
+[OUTPUT] Initialized dynamic state & US ambient traffic on 5301 edges in 88.4 ms.
+10 scenarios rebuilt with reversed edge search order
+bpr_expanded 350 replays OK
+bpr_pilot 63 replays OK
+queue_grid 2100 replays OK
+queue_pilot 63 replays OK
+queue_sensitivity 1050 replays OK
+3626 replays, 362600 trips, 178898 FIFO waits verified

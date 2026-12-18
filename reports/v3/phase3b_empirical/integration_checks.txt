@@ -1,0 +1,3 @@
+Input hashes match. KM choices and realized outcomes agree exactly across the grid.
+Maximum active status-state service endpoint (minutes) 282.56732434025105
+Full summation on 156 states x 2 models. Maximum wait error (seconds) 5.5706550483591855e-12

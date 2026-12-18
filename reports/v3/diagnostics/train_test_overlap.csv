@@ -1,0 +1,3 @@
+sample,train,test,train_end,test_start,train_ends_after_test_start,train_followup_overlaps,common_ids,exact_location,within100m,within1km,median_m,common_state,common_state_city,common_description
+structural,314768,44967,2021-07-26 12:42:32,2022-07-15 12:16:00,8,0,0,3068,20550,37541,130.19960280869927,44967,43962,3127
+fused,53039,7577,2021-07-17 14:59:00,2022-07-10 22:54:00,0,0,0,234,1645,4816,529.0772473162141,7577,6898,1569

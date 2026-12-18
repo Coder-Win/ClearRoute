@@ -1,0 +1,8 @@
+Perturbation passed: all nontraining labels removed and ongoing outcomes masked.
+              brier       ece      bias  brier_wins_vs_v2  brier_wins_vs_status  ece_wins_vs_v2  ece_wins_vs_status
+method                                                                                                             
+status     0.358695  0.358695  0.358695                22                     0              22                   0
+point      0.421516  0.421516 -0.320952                 4                    23              12                  23
+v2         0.180680  0.169543  0.034444                 0                    41               0                  41
+KM-Global  0.157121  0.130940  0.049936                52                    48              45                  48
+KM-Recent  0.138682  0.077772  0.069624                59                    60              59                  60

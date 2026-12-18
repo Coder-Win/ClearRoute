@@ -1,0 +1,4 @@
+Method,num_vehicles,Avg_Travel_Time_Sec,Total_Delay_Sec,Throughput_Vehicles,Mean_Queue_Length,CSI,UDR,MDR,Regret_Sec
+Dijkstra,100,622.34,13494.87,100,1.75,0.1334,0.0,0.54,113.05
+Yen,100,522.27,3487.44,100,1.46,0.0778,0.46,0.0,17.76
+EBKSP (Proposed),100,512.22,2483.24,100,1.57,0.0956,0.04,0.0,3.47

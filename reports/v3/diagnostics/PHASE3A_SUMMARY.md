@@ -1,0 +1,26 @@
+# ClearRoute Phase 3A | Why predictive routing rarely helped
+
+17 December 2026 · Diagnostic analysis only · [Reproduce the study](REPRODUCE.md)
+
+**The principal constraint was the small intersection of a competitive detour and a disruption about to clear.** A second constraint was the shape of the conditional forecast at those moments. V2 saved 0.0129 s/trip against status-only in the main experiment. The greedy clearance oracle saved 0.0856 s/trip. Both fleet gains arose entirely on one of ten incidents. The oracle is a myopic reference. Under the earlier BPR model it actually increased fleet travel time by 0.1175 s/trip.
+
+## What the diagnosis changes
+
+1. **Most decisions were insensitive to clearance.** Of 5,000 status-only departures, 3,438 saw an active incident. In 1,005 the bypass was already faster. In 1,616 even a persistent disruption did not justify bypassing. In 401 the residual queue justified bypassing even with immediate recovery. Just 416 had a cost threshold that clearance could cross. Only 36 of those reached the edge at or after clearance. The oracle changed 34 decisions. [Routing analysis](ROUTING_OPPORTUNITY_ANALYSIS.md)
+2. **The current distribution cannot reach those 34 decisions by changing the median alone.** At those departures the mean true remaining time was 2.89 minutes and the approach averaged 6.90. Mean predicted persistence was 92.83%. The smallest possible mean persistence at the current scale was 89.45%. Even the limiting expected queue wait exceeded the detour by at least 107 seconds in every case. The same limitation held in all 121 high-demand oracle switches. This is a mathematical constraint of the current score on fixed states, not a bound on other policies.
+3. **Forecast errors have two directions.** At onset 572 one-minute AFT predictions contributed 67.2% of squared error ten minutes ahead. At age 75 V2 instead overestimated ten-minute persistence by 26.8 percentage points. The training survival curve outscored V2 on Brier in 52 of 63 cells, and a recent-training curve did so in 59. These are repeated measurements on overlapping risk sets. [Survival audit](SURVIVAL_CALIBRATION_AUDIT.md)
+4. **Data quality constrains interpretation.** Five of ten routed durations equal exactly 75 minutes, versus 155/7,577 in test. Administrative defaults remain a hypothesis. Timestamps record reported termination. Both stored duration fields cap the upper tail. There are 41 censored test rows including one exactly at 1,440. Full-cohort categorical frequencies and text normalization entered the prediction pipeline before splitting. [Label audit](DURATION_LABEL_AUDIT.md)
+5. **Direct and propagated effects differ.** On V2 states four direct switches harmed all four drivers. On status-only states V2 would change 12 decisions and harm all 12. Across replays 145 choices differed. The slight fleet benefit reflects assignment feedback. At 1.25× demand V2 lost 0.0076 s/trip, while the oracle saved 0.4720. Four of six grid settings tied. [Value of information](VALUE_OF_INFORMATION.md)
+
+[Paired results](value_by_pair.csv) · [Opportunity bounds](conditional_wait_floor.csv) · [Test log](test_results.txt) · [Day 2 verification](day2_verify.txt)
+
+All 25 tests passed without skips. The independent verifier reconstructed ten scenarios, 3,626 replays, 362,600 trips and 178,898 FIFO waits. Only geometric distance comparisons now allow absolute error up to 10⁻⁸ m. Node IDs, route assignments and other discrete values remain exact. No policy, model, dataset or historical result was changed.
+
+## Ranked recommendations for Phase 3B
+
+1. **Establish what the outcome and features mean at dispatch.** Obtain report histories and independent reopening or flow-recovery timestamps. Examine the 75-minute cluster by provider and date. Compute frequency, imputation, scaling and text transforms using training data only. Account for immature labels at time boundaries. Without this step, improved scores may reward reporting conventions.
+2. **Choose the evaluation population before observing gains.** Add independent networks, observed headings, demand and capacities. Define eligibility using geography and feasible alternatives. Report all cases, with a separate prespecified breakdown by approach, detour and background-to-service ratio. Avoid selecting the five favorable incident–demand combinations identified retrospectively.
+3. **Benchmark the conditional shape before investing in median accuracy.** Compare training-only empirical survival and the existing model on held-out reporting ages and decision horizons. Investigate extreme margins, clipping and the multiplier on development data. Require both calibration and attainable cost crossings. A median-only correction cannot resolve the late misses demonstrated here. Reserve new data for confirmation.
+4. **Validate queue dynamics and fleet feedback.** Check storage limits, discharge and upstream propagation against measured flows. Keep greedy clearance, status-only and paired demand controls. Publish both same-state regret and separately replayed fleet delay. Treat the oracle as a comparator, with no assumption that it minimizes fleet cost.
+
+Phase 3A ends here. No Phase 3B intervention was implemented.

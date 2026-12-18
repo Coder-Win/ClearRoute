@@ -1,0 +1,7 @@
+# Paste into a fresh Codex session
+
+The latest checkpoint is the completed final methodology audit and limited Stage 2 validation. Read `FINAL_METHODOLOGY_AUDIT.md`, `reports/v3/limited_stage2_replay/README.md` and the current section of `ClearRoute-Sprint/CODEX_HANDOVER.md`. Preserve the supplied validation, all four archives and the original results. The offline decision screen is separate from the application. No further work or frontend integration is authorized by this checkpoint.
+
+Resume ClearRoute in the existing checkout at `.`. Read `ClearRoute-Sprint/AGENTS.md`, `PROJECT_CONTEXT.md`, `TASKS.md`, `CODEX_HANDOVER.md` (current section first), `BASELINE_AUDIT.md`, `RESEARCH_FINDINGS.md` and `DECISION_LOG.md` in that folder. Read `reports/v3/diagnostics/PHASE3A_SUMMARY.md` and its linked audits. Inspect the actual Git status, branch, HEAD and untracked sources. Expect `research/clearroute-v2` at c349906 with uncommitted work essential to the project.
+
+Day 1, Day 2, Phase 3A and Phase 3B Stage 1 are complete. Read `reports/v3/phase3b_empirical/PHASE3B_STAGE1_SUMMARY.md` and the linked protocol and reports. The question is what forecasts add beyond observable status. Distinguish same-state choices from fleet replays and reported termination from reopening. Preserve all work, datasets and reports. Use the local .venv and cached inputs. Do not extract a ZIP over the checkout, train, tune, change policies, start a later stage or perform Git writes. First summarize the evidence, limits and ranked next decisions, then wait for explicit instructions.

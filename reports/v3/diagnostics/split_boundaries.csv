@@ -1,0 +1,7 @@
+sample,split,next_split,cut,raw_end_overlaps,capped_end_overlaps
+structural,train,val,2021-07-26 12:55:00,164,29
+structural,val,cal,2022-01-12 02:25:00,71,6
+structural,cal,test,2022-07-15 12:16:00,45,19
+fused,train,val,2021-07-17 15:14:00,25,7
+fused,val,cal,2022-01-09 08:19:00,8,0
+fused,cal,test,2022-07-10 22:54:00,4,1

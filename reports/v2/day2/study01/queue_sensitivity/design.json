@@ -1,0 +1,47 @@
+{
+  "incidents": [
+    "A-4841366",
+    "A-3916434",
+    "A-4299372",
+    "A-4552245",
+    "A-4842117",
+    "A-4864415",
+    "A-5048887",
+    "A-5244714",
+    "A-535996",
+    "A-5448929"
+  ],
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "conditions": [
+    {
+      "multiplier": 1.0,
+      "retained": 0.35,
+      "scale": 0.72,
+      "queue": true,
+      "ramp_min": 0.0,
+      "nodes": 32
+    },
+    {
+      "multiplier": 1.0,
+      "retained": 0.35,
+      "scale": 0.82,
+      "queue": true,
+      "ramp_min": 10.0,
+      "nodes": 32
+    },
+    {
+      "multiplier": 1.0,
+      "retained": 0.35,
+      "scale": 0.82,
+      "queue": true,
+      "ramp_min": 0.0,
+      "nodes": 128
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+Feature,Mean_Abs_SHAP,Mean_Signed_SHAP,SHAP_Direction,HBDM_Direction,Direction_Agreement
+sem_incident_type_group_score,0.090167,-0.014207,Negative (-),Negative (-),True
+sem_full_road_blockage__unknown,0.015322,-0.002211,Negative (-),Negative (-),True
+sem_incident_type__spill,0.000373,0.0003,Positive (+),Negative (-),False

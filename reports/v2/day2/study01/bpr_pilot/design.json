@@ -1,0 +1,19 @@
+{
+  "incidents": [
+    "A-4841366",
+    "A-3916434",
+    "A-4299372"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "conditions": [
+    {
+      "multiplier": 1.0,
+      "retained": 0.35,
+      "scale": 0.82
+    }
+  ]
+}

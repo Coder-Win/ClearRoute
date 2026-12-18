@@ -1,0 +1,84 @@
+{
+  "base": "c349906648c04d6606fd0ffbe10cc3ad2f4e9807",
+  "archived_sha256": {
+    "reports/phase1/moe_split_predictions.csv": "546014ba88413fa699ad26713b5225c6f4f69aee92a4c0e4976a62b3b59a1b6c",
+    "models/moe/feature_manifest.json": "7b295ee7a9d6dd5c6b48b42ad8f94f7fba9ae60f2a47ee30aef41531ef99ffdc",
+    "models/moe/meta_features.parquet": "68439a017f67fa9067bf1504f7f405c5dc633ec3bd8ae43c0a9d8dc21f11eefe",
+    "models/moe/meta_aft.json": "63b99b2ebbab7478e1b8aca1845da187e4e8fa10441f9fc9b8b1bb4747a317e0",
+    "models/moe/meta_catboost_mae.cbm": "5fb8df0350709e7d7c04fb514044c562a54961fef3fd5217273ed98c464a9b43",
+    "models/moe/meta_q10.cbm": "73ca256d481f56336a1615493808a34c653a8c96b660b338a24c2fef0e16fcdf",
+    "models/moe/meta_q90.cbm": "0f073a3dc17e36095da220ed2e315899bd1e6de28d1f8dcfb50922fe21265b4d"
+  },
+  "test_count": 7577,
+  "prediction_sha256": "35ffe824bc67f6075b3ddbe34e5cafd1107589911cdea8821d4da63d36979602",
+  "xgboost": "3.4.1",
+  "catboost": "1.2.10",
+  "committed": {
+    "max_abs_min": {
+      "pred_aft_time": 1.1368683772161603e-13,
+      "pred_q10": 3.552713678800501e-15,
+      "pred_q50": 5.684341886080802e-14,
+      "pred_q90": 0.0
+    },
+    "over_one_min": {
+      "pred_aft_time": 0,
+      "pred_q10": 0,
+      "pred_q50": 0,
+      "pred_q90": 0
+    }
+  },
+  "local": {
+    "max_abs_min": {
+      "pred_aft_time": 1439.0,
+      "pred_q10": 16.53416662714133,
+      "pred_q50": 155.01388541185713,
+      "pred_q90": 60.00000084406969
+    },
+    "over_one_min": {
+      "pred_aft_time": 7232,
+      "pred_q10": 1212,
+      "pred_q50": 6709,
+      "pred_q90": 7258
+    }
+  },
+  "unified": {
+    "max_abs_min": {
+      "pred_aft_time": 541006397399.2443,
+      "pred_q10": 89.79149230292566,
+      "pred_q50": 510.54312723797494,
+      "pred_q90": 560.7067782505006
+    },
+    "over_one_min": {
+      "pred_aft_time": 7522,
+      "pred_q10": 7402,
+      "pred_q50": 7516,
+      "pred_q90": 7563
+    }
+  },
+  "objective": {
+    "aft_loss_param": {
+      "aft_loss_distribution": "logistic",
+      "aft_loss_distribution_scale": "0.720000029"
+    },
+    "name": "survival:aft"
+  },
+  "exp_margin_relative_error": 0.0,
+  "time_multiplier": 0.35,
+  "aft_weight": 0.09,
+  "replayed": {
+    "max_abs_min": {
+      "pred_aft_time": 7.93457030567879e-05,
+      "pred_q10": 3.552713678800501e-15,
+      "pred_q50": 1.1047363301486257e-05,
+      "pred_q90": 0.0
+    },
+    "over_one_min": {
+      "pred_aft_time": 0,
+      "pred_q10": 0,
+      "pred_q50": 0,
+      "pred_q90": 0
+    }
+  },
+  "cqr_min": -12.17999771207571,
+  "cqr_max_abs_min": 0.0
+}

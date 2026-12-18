@@ -1,0 +1,6 @@
+Verified 16 input artifacts and 48 Day 2 inventory hashes.
+Reconciled all 362,600 assignments and realized times across five folders.
+Checked all 1,554 paired contrasts and 10,878 direct comparisons.
+Reconciled risk sets and expected calibration error for 504 estimates.
+Checked main decision counts and 155 oracle switches against the median limit.
+Verified local links in the diagnostic reports.
