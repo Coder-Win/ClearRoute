@@ -1,0 +1,152 @@
+source,cohort,method,n,medae_min,mae_min,train_c_index,aic,medae_gain_vs_weibull_pct,rmse_min,mape_pct,retained_pct,picp_pct,mpiw_min,interval_score,lower_bound_coverage_pct,horizon_min,auc,brier,cells,ece,bias,brier_gain_vs_v2_pct,features,medae_gain_vs_struct_pct,multiplier,retained
+reliability/hbdm_model_comparison.csv,Reliability exact test,Weibull,7536.0,49.1137518572546,74.50744369211714,0.5569450388063346,621844.7225993543,0.0,,,,,,,,,,,,,,,,,,
+reliability/hbdm_model_comparison.csv,Reliability exact test,LogNormal,7536.0,49.99679119423144,73.48905422453284,0.5585310208960563,605230.4415839432,-1.7979472216729238,,,,,,,,,,,,,,,,,,
+reliability/calibrated_test_predictions.parquet,Reliability exact test,pred_q50,7536.0,35.57996133480071,68.94394270078877,,,27.556010303975206,126.03691489202463,80.79802493297473,,,,,,,,,,,,,,,,
+reliability/calibrated_test_predictions.parquet,Reliability exact test,pred_aft_time,7536.0,57.54848505655925,187.23409153487262,,,-17.173872653466926,392.37764869368834,239.08299366183945,,,,,,,,,,,,,,,,
+reliability/selective_status_metrics.csv,Exact selective Q50,PREDICT,6714.0,31.82966941267774,65.95942319783548,,,,123.13520584746122,77.84012582702063,89.09235668789809,,,,,,,,,,,,,,,
+reliability/selective_status_metrics.csv,Exact selective Q50,PREDICT_WITH_REVIEW,700.0,52.6620398416961,86.88276976952984,,,,139.30489965272113,94.71412256955877,9.288747346072181,,,,,,,,,,,,,,,
+reliability/selective_status_metrics.csv,Exact selective Q50,ABSTAIN,122.0,92.29223942090834,130.26267216562158,,,,188.34941146079805,163.73299420975246,1.6188959660297202,,,,,,,,,,,,,,,
+reliability/selective_status_metrics.csv,Exact selective Q50,ALL_TEST_UNFILTERED,7536.0,35.57996133480071,68.94394270078877,,,,126.03691489202463,80.79802493297473,100.0,,,,,,,,,,,,,,,
+reliability/journal_naive_width_filter_comparison.csv,Exact selective Q50,Naive CQR Width Filter (Matched Coverage),6714.0,30.3695,62.8485,,,,118.7556,,89.09,,,,,,,,,,,,,,,
+reliability/calibration_metrics.csv,Exact calibration,raw,7553.0,,,,,,,,,85.30385277373229,332.6049156352821,389.2656845578093,,,,,,,,,,,,
+reliability/calibration_metrics.csv,Exact calibration,global_cqr,7553.0,,,,,,,,,80.08738249702105,308.24492021113065,387.5329055653808,,,,,,,,,,,,
+reliability/calibration_metrics.csv,Exact test,raw,7536.0,,,,,,,,,83.35987261146497,329.3924453560512,418.63062984761046,,,,,,,,,,,,
+reliability/calibration_metrics.csv,Exact test,global_cqr,7536.0,,,,,,,,,79.12685774946921,305.03244993189963,417.61777868321474,,,,,,,,,,,,
+reliability/survival_lower_bound_metrics.csv,Reliability exact test,split_conformal_one_sided_exact_outcomes,,,,,,,,,,,,,83.3864118895966,,,,,,,,,,,
+reliability/horizon_classifier_metrics.csv,SHAP diagnostic sample,Horizon classifier,1500.0,,,,,,,,,,,,,30.0,0.8460727872499085,0.1365725696086883,,,,,,,,
+reliability/horizon_classifier_metrics.csv,SHAP diagnostic sample,Horizon classifier,1500.0,,,,,,,,,,,,,60.0,0.8860157670770663,0.1518094539642334,,,,,,,,
+reliability/horizon_classifier_metrics.csv,SHAP diagnostic sample,Horizon classifier,1500.0,,,,,,,,,,,,,120.0,0.6655543714802531,0.2335813790559768,,,,,,,,
+reliability/horizon_classifier_metrics.csv,SHAP diagnostic sample,Horizon classifier,1500.0,,,,,,,,,,,,,240.0,0.728926741238704,0.0830672532320022,,,,,,,,
+v3/phase3b_empirical/persistence.csv,3B persistence,KM-Global,,,,,,,,,,,,,,,,0.15712074615879337,63.0,0.1309397972192153,0.049936131256257794,13.039207455405844,,,,
+v3/phase3b_empirical/persistence.csv,3B persistence,KM-Recent,,,,,,,,,,,,,,,,0.13868243186286583,63.0,0.0777719014356643,0.06962437573382126,23.24416423902308,,,,
+v3/phase3b_empirical/persistence.csv,3B persistence,point,,,,,,,,,,,,,,,,0.42151640103416127,63.0,0.42151640103416127,-0.32095210732265833,-133.29446429327695,,,,
+v3/phase3b_empirical/persistence.csv,3B persistence,status,,,,,,,,,,,,,,,,0.3586947838231339,63.0,0.35869478382313397,0.35869478382313397,-98.52491440784755,,,,
+v3/phase3b_empirical/persistence.csv,3B persistence,v2,,,,,,,,,,,,,,,,0.18067998411838376,63.0,0.16954260581432803,0.03444393728081248,0.0,,,,
+v3/diagnostics/persistence.csv,3A diagnostic,q50_68,,,,,,,,,,,,,,,,0.14750240252838628,63.0,0.11464987884964543,0.06491483299333473,18.362621488974185,,,,
+v3/diagnostics/persistence.csv,3A diagnostic,raw72,,,,,,,,,,,,,,,,0.1958617124883792,63.0,0.19059759277780802,0.12494052217290376,-8.402551308643115,,,,
+v3/diagnostics/persistence.csv,3A diagnostic,recent_train,,,,,,,,,,,,,,,,0.13866206525340657,63.0,0.0777066340824006,0.06956588845064365,23.255436439183285,,,,
+v3/diagnostics/persistence.csv,3A diagnostic,scaled68,,,,,,,,,,,,,,,,0.1790700525729292,63.0,0.155605859709907,0.00511318366341449,0.8910403403620538,,,,
+v3/diagnostics/persistence.csv,3A diagnostic,scaled72,,,,,,,,,,,,,,,,0.1792029421665224,63.0,0.15874155208864174,0.014093326578172326,0.8174906363139681,,,,
+v3/diagnostics/persistence.csv,3A diagnostic,status,,,,,,,,,,,,,,,,0.3586947838231339,63.0,0.35869478382313397,0.35869478382313397,-98.52491440784755,,,,
+v3/diagnostics/persistence.csv,3A diagnostic,train,,,,,,,,,,,,,,,,0.15711061103375704,63.0,0.13091658875850024,0.04991453323676138,13.044816889724641,,,,
+v3/diagnostics/persistence.csv,3A diagnostic,v2,,,,,,,,,,,,,,,,0.18067998411838376,63.0,0.16954260581432803,0.03444393728081245,0.0,,,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,1. XGB Log,,34.32,72.35,,,,159.11,70.86,,,,,,,,,,,,,1. Struct Only,0.0,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,2. XGB AFT,,36.4,75.12,,,,160.37,68.85,,,,,,,,,,,,,1. Struct Only,0.0,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,3. Cat Quantile,,34.55,73.88,,,,155.13,85.36,,,,,,,,,,,,,1. Struct Only,0.0,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,4. Soft MoE AFT,,35.74,78.5,,,,162.97,94.98,,,,,,,,,,,,,1. Struct Only,0.0,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,1. XGB Log,,34.56,72.22,,,,158.9,70.78,,,,,,,,,,,,,2. Struct+Sem,-0.699300699300705,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,2. XGB AFT,,43.19,83.32,,,,166.31,73.06,,,,,,,,,,,,,2. Struct+Sem,-18.65384615384615,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,3. Cat Quantile,,35.44,73.9,,,,155.26,85.21,,,,,,,,,,,,,2. Struct+Sem,-2.5759768451519554,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,4. Soft MoE AFT,,41.05,83.0,,,,168.01,78.88,,,,,,,,,,,,,2. Struct+Sem,-14.857302742025729,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,1. XGB Log,,33.94,72.04,,,,159.11,71.36,,,,,,,,,,,,,3. Struct+Emb,1.1072261072261147,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,2. XGB AFT,,41.16,82.14,,,,164.41,81.21,,,,,,,,,,,,,3. Struct+Emb,-13.076923076923071,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,3. Cat Quantile,,34.16,72.19,,,,155.57,78.92,,,,,,,,,,,,,3. Struct+Emb,1.1287988422575994,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,4. Soft MoE AFT,,44.79,96.99,,,,200.66,99.25,,,,,,,,,,,,,3. Struct+Emb,-25.321768326804694,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,1. XGB Log,,34.23,72.3,,,,159.66,70.16,,,,,,,,,,,,,4. Dumb Join,0.2622377622377722,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,2. XGB AFT,,35.51,77.31,,,,162.62,81.45,,,,,,,,,,,,,4. Dumb Join,2.4450549450549466,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,3. Cat Quantile,,31.97,74.84,,,,157.76,87.85,,,,,,,,,,,,,4. Dumb Join,7.467438494934873,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,4. Soft MoE AFT,,44.32,94.82,,,,177.54,92.79,,,,,,,,,,,,,4. Dumb Join,-24.006715165081133,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,1. XGB Log,,34.23,72.3,,,,159.66,70.16,,,,,,,,,,,,,5. Gated Fusion,0.2622377622377722,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,2. XGB AFT,,35.51,77.31,,,,162.62,81.45,,,,,,,,,,,,,5. Gated Fusion,2.4450549450549466,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,3. Cat Quantile,,31.97,74.84,,,,157.76,87.85,,,,,,,,,,,,,5. Gated Fusion,7.467438494934873,,
+phase0/overall_modality_ablation_85k.csv,overall_modality_ablation_85k,4. Soft MoE AFT,,36.05,75.75,,,,159.2,80.86,,,,,,,,,,,,,5. Gated Fusion,-0.8673754896474403,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,1. XGB Log,,30.89,67.07,,,,177.24,67.37,,,,,,,,,,,,,1. Struct Only,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,2. XGB AFT,,31.21,69.52,,,,176.12,72.88,,,,,,,,,,,,,1. Struct Only,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,3. Cat Quantile,,30.27,67.39,,,,176.88,69.95,,,,,,,,,,,,,1. Struct Only,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,4. Soft MoE AFT,,32.01,70.34,,,,177.57,70.23,,,,,,,,,,,,,1. Struct Only,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,1. XGB Log,,29.69,67.51,,,,175.76,72.61,,,,,,,,,,,,,2. Struct+Sem,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,2. XGB AFT,,30.87,69.88,,,,176.11,78.35,,,,,,,,,,,,,2. Struct+Sem,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,3. Cat Quantile,,29.89,67.82,,,,175.99,73.23,,,,,,,,,,,,,2. Struct+Sem,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,4. Soft MoE AFT,,30.29,71.19,,,,175.42,91.05,,,,,,,,,,,,,2. Struct+Sem,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,1. XGB Log,,32.27,67.4,,,,177.61,68.47,,,,,,,,,,,,,3. Struct+Emb,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,2. XGB AFT,,29.97,72.44,,,,177.97,86.46,,,,,,,,,,,,,3. Struct+Emb,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,3. Cat Quantile,,26.75,67.92,,,,176.59,70.53,,,,,,,,,,,,,3. Struct+Emb,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,4. Soft MoE AFT,,32.1,70.25,,,,179.42,66.05,,,,,,,,,,,,,3. Struct+Emb,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,1. XGB Log,,33.62,67.71,,,,178.16,68.05,,,,,,,,,,,,,4. Dumb Join,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,2. XGB AFT,,33.53,72.93,,,,178.35,89.18,,,,,,,,,,,,,4. Dumb Join,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,3. Cat Quantile,,30.21,68.61,,,,177.21,72.02,,,,,,,,,,,,,4. Dumb Join,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,4. Soft MoE AFT,,30.29,68.89,,,,177.07,77.32,,,,,,,,,,,,,4. Dumb Join,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,1. XGB Log,,33.62,67.71,,,,178.16,68.05,,,,,,,,,,,,,5. Gated Fusion,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,2. XGB AFT,,33.53,72.93,,,,178.35,89.18,,,,,,,,,,,,,5. Gated Fusion,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,3. Cat Quantile,,30.21,68.61,,,,177.21,72.02,,,,,,,,,,,,,5. Gated Fusion,,,
+phase0/ablation_metrics_comprehensive.csv,ablation_metrics_comprehensive,4. Soft MoE AFT,,37.58,80.18,,,,185.59,65.9,,,,,,,,,,,,,5. Gated Fusion,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,1. XGB Log,,21.293866221110022,57.56568661893208,,,,138.67031506441103,60.88195180579794,,,,,,,,,,,,,1. Struct Only,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,2. XGB AFT,,20.424794006347653,6545.302796295548,,,,288572.40325587394,5021.124807232576,,,,,,,,,,,,,1. Struct Only,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,3. Cat Quantile,,39.87575450908831,100.7485770105342,,,,179.2955059291925,159.82269026630206,,,,,,,,,,,,,1. Struct Only,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,4. Soft MoE AFT,,20.28708913850781,70.9124297821031,,,,261.4237842875565,74.32108247644904,,,,,,,,,,,,,1. Struct Only,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,1. XGB Log,,21.54664344787598,57.149015959167485,,,,137.9605949745524,61.19487282066234,,,,,,,,,,,,,2. Struct+Sem,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,2. XGB AFT,,20.005276362101235,13886.282200375965,,,,616447.9328040859,10655.476940123352,,,,,,,,,,,,,2. Struct+Sem,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,3. Cat Quantile,,43.40358588466383,98.30677688062738,,,,170.81421880745987,155.98282087388964,,,,,,,,,,,,,2. Struct+Sem,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,4. Soft MoE AFT,,20.043456375843448,72.48661323755235,,,,289.0225544295745,80.06917226433995,,,,,,,,,,,,,2. Struct+Sem,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,1. XGB Log,,21.983982340494794,54.62710869159698,,,,131.6137528819013,55.47764501201948,,,,,,,,,,,,,3. Struct+Emb,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,2. XGB AFT,,20.625536982218424,79.34890832716624,,,,789.602710157573,58.5142125415919,,,,,,,,,,,,,3. Struct+Emb,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,3. Cat Quantile,,59.2836145406633,104.78048684266548,,,,175.1621274696016,161.9451544257986,,,,,,,,,,,,,3. Struct+Emb,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,4. Soft MoE AFT,,19.65368155296633,65.51423311753524,,,,212.712726019524,53.67722889556942,,,,,,,,,,,,,3. Struct+Emb,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,1. XGB Log,,22.346544392903645,54.55230394452413,,,,131.81767371138193,55.46204856481691,,,,,,,,,,,,,4. Dumb Join,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,2. XGB AFT,,20.38808975219726,80.03407624909084,,,,811.7410590555056,59.18746722608832,,,,,,,,,,,,,4. Dumb Join,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,3. Cat Quantile,,58.49747898009216,106.28669534510642,,,,177.35727596553872,157.91474532785438,,,,,,,,,,,,,4. Dumb Join,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,4. Soft MoE AFT,,19.826281374125596,65.49841068616084,,,,212.6539568152624,53.68134476822166,,,,,,,,,,,,,4. Dumb Join,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,1. XGB Log,,21.64812609354655,54.360409893099465,,,,132.33781170182547,55.54065887206063,,,,,,,,,,,,,5. Gated Fusion,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,2. XGB AFT,,20.090990193684892,71.33400564250947,,,,452.5769956708556,56.14376991936986,,,,,,,,,,,,,5. Gated Fusion,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,3. Cat Quantile,,53.93415180146502,97.3543553571672,,,,166.6135897168885,150.05155038067585,,,,,,,,,,,,,5. Gated Fusion,,,
+phase0/overall_modality_ablation_v2.csv,overall_modality_ablation_v2,4. Soft MoE AFT,,19.831231387426588,66.07409622119081,,,,217.21321159601135,54.16544351096756,,,,,,,,,,,,,5. Gated Fusion,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,1. XGB Log,,66.9799591064453,141.3885243527524,,,,260.02202785115213,43.83398663410883,,,,,,,,,,,,,1. Struct Only,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,2. XGB AFT,,94.86307703653972,25205.203219155457,,,,567028.5057843076,19223.93285944448,,,,,,,,,,,,,1. Struct Only,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,3. Cat Quantile,,62.57291874459722,134.5417912944398,,,,249.8689939339653,40.95111810546296,,,,,,,,,,,,,1. Struct Only,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,1. XGB Log,,63.57162043253581,140.21967969744668,,,,258.464356928762,43.12363769991926,,,,,,,,,,,,,2. Struct+Sem,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,2. XGB AFT,,93.18134892781576,53547.95891238179,,,,1211285.475332297,40973.80261437284,,,,,,,,,,,,,2. Struct+Sem,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,3. Cat Quantile,,73.44384503071055,137.3263674270586,,,,249.2560914398453,41.60647129289511,,,,,,,,,,,,,2. Struct+Sem,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,1. XGB Log,,67.50427220662435,140.51319305586844,,,,250.8564935116721,41.23949075097349,,,,,,,,,,,,,3. Struct+Emb,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,2. XGB AFT,,94.44507217407228,239.95023998667983,,,,1539.4028783337285,85.0807482961667,,,,,,,,,,,,,3. Struct+Emb,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,3. Cat Quantile,,74.84409063321141,142.22155345435212,,,,257.8880388199788,40.58287876903815,,,,,,,,,,,,,3. Struct+Emb,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,1. XGB Log,,66.84192492167153,140.0612460820064,,,,251.134973581836,41.04776680844321,,,,,,,,,,,,,4. Dumb Join,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,2. XGB AFT,,92.84249877929688,241.8880764871644,,,,1582.5233939362363,86.09993835236847,,,,,,,,,,,,,4. Dumb Join,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,3. Cat Quantile,,75.20939610121171,139.20950848986405,,,,254.20023781708787,40.13155550819287,,,,,,,,,,,,,4. Dumb Join,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,1. XGB Log,,65.76255671183267,139.21824377543524,,,,251.9734596492504,40.21685884370224,,,,,,,,,,,,,5. Gated Fusion,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,2. XGB AFT,,92.672119140625,204.79791121243508,,,,853.7813858241017,68.42674511903854,,,,,,,,,,,,,5. Gated Fusion,,,
+phase0/tail_events_ablation_v2.csv,tail_events_ablation_v2,3. Cat Quantile,,69.5639732148733,139.24105752928253,,,,255.9509789570712,39.94352052583702,,,,,,,,,,,,,5. Gated Fusion,,,
+phase0/ablation_metrics.csv,Legacy MAE only,XGBoost (Dumb Join),,,220.1349663644609,,,,,,,,,,,,,,,,,,,,,
+phase0/ablation_metrics.csv,Legacy MAE only,XGBoost (Gated Fusion),,,233.9643995992236,,,,,,,,,,,,,,,,,,,,,
+phase0/ablation_metrics.csv,Legacy MAE only,XGBoost AFT (Survival),,,119.03527667717016,,,,,,,,,,,,,,,,,,,,,
+phase0/ablation_metrics.csv,Legacy MAE only,CatBoost Quantile (Median),,,117.99752424752012,,,,,,,,,,,,,,,,,,,,,
+phase1/traditional_hbdm_metrics.csv,Legacy HBDM,Weibull AFT (Parametric HBDM),,30.254881732222792,1689.3812789554956,,,,,,,,,,,,,,,,,,,,,
+phase1/traditional_hbdm_metrics.csv,Legacy HBDM,Log-Normal AFT (Parametric HBDM),,46.61721969307898,379.5923563113981,,,,,,,,,,,,,,,,,,,,,
+phase1/benchmark_comparison_khan_gao.csv,Unverified analogue only,Khan et al. (2026) Baseline,,48.73,80.37,,,,156.66,,,,,,,,,,,,,,,,,
+phase1/benchmark_comparison_khan_gao.csv,Unverified analogue only,Gao et al. (2026) Analogue,,21.55,57.15,,,,137.96,,,,,,,,,,,,,,,,,
+phase1/benchmark_comparison_khan_gao.csv,Unverified analogue only,Proposed System (All Data),,20.52,75.21,,,,367.7,,,,,,,,,,,,,,,,,
+phase1/benchmark_comparison_khan_gao.csv,Unverified analogue only,Proposed System (Reliability-Gated),,17.56,69.2,,,,381.49,,,,,,,,,,,,,,,,,
+phase1/conformal_calibration_metrics.csv,Legacy Calibration (10%),Uncalibrated CatBoost (Q10-Q90),,,,,,,,,,84.96042216358839,14.230169924228385,,,,,,,,,,,,,
+phase1/conformal_calibration_metrics.csv,Legacy Calibration (10%),Conformal CQR + CSA (Calibrated),,,,,,,,,,80.34300791556728,13.80567640707858,,,,,,,,,,,,,
+phase1/conformal_calibration_metrics.csv,Legacy Blind Test (10%),Uncalibrated CatBoost (Q10-Q90),,,,,,,,,,83.50923482849603,21.2118028599249,,,,,,,,,,,,,
+phase1/conformal_calibration_metrics.csv,Legacy Blind Test (10%),Conformal CQR + CSA (Calibrated),,,,,,,,,,79.94722955145119,20.78730934277509,,,,,,,,,,,,,
+phase1/final_gated_predictions_85k.csv,Demo stored target,pred_soft_moe_aft,7577.0,31.098557426797313,71.42341956327486,,,,157.0545789667613,75.23105718456362,,,,,,,,,,,,,,,,
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,status,3438.0,,,,,,,,,,,,,,,0.1020942408376963,,0.1020942408376963,0.1020942408376963,,,,1.0,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,point,3438.0,,,,,,,,,,,,,,,0.2806864456079115,,0.2806864456079115,-0.2632344386271087,,,,1.0,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,v2,3438.0,,,,,,,,,,,,,,,0.095309588626792,,0.0636539697282742,0.0115226137839986,,,,1.0,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,KM-Global,3438.0,,,,,,,,,,,,,,,0.0914415826714775,,0.0691165236858566,0.0249032526499566,,,,1.0,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,KM-Recent,3438.0,,,,,,,,,,,,,,,0.0861958990194061,,0.0628475639868283,0.0628475639868283,,,,1.0,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,status,3438.0,,,,,,,,,,,,,,,0.1023851076207097,,0.1023851076207097,0.1023851076207097,,,,1.0,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,point,3438.0,,,,,,,,,,,,,,,0.281849912739965,,0.2818499127399651,-0.2638161721931354,,,,1.0,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,v2,3438.0,,,,,,,,,,,,,,,0.0956077519146478,,0.0671786447983755,0.0109886313564572,,,,1.0,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,KM-Global,3438.0,,,,,,,,,,,,,,,0.091878241824706,,0.0685516309536197,0.0235030692049044,,,,1.0,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,KM-Recent,3438.0,,,,,,,,,,,,,,,0.0863252062557378,,0.0621871890683248,0.0620695732482462,,,,1.0,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,status,3438.0,,,,,,,,,,,,,,,0.0997673065735893,,0.0997673065735893,0.0997673065735893,,,,0.75,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,point,3438.0,,,,,,,,,,,,,,,0.2830133798720186,,0.2830133798720186,-0.2655613728912157,,,,0.75,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,v2,3438.0,,,,,,,,,,,,,,,0.0932870170945121,,0.0638383785493168,0.0094808782598283,,,,0.75,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,KM-Global,3438.0,,,,,,,,,,,,,,,0.0894427501519406,,0.0668908047123112,0.0230250862849515,,,,0.75,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,KM-Recent,3438.0,,,,,,,,,,,,,,,0.0841407779956702,,0.0608085943377269,0.0608085943377268,,,,0.75,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,status,3438.0,,,,,,,,,,,,,,,0.1000581733566026,,0.1000581733566027,0.1000581733566027,,,,0.75,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,point,3438.0,,,,,,,,,,,,,,,0.283304246655032,,0.2833042466550319,-0.2652705061082023,,,,0.75,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,v2,3438.0,,,,,,,,,,,,,,,0.0935752609421969,,0.0640859775930974,0.0097284773036089,,,,0.75,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,KM-Global,3438.0,,,,,,,,,,,,,,,0.0898804921058474,,0.0665940002078113,0.0223446013950037,,,,0.75,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,KM-Recent,3438.0,,,,,,,,,,,,,,,0.0844456101792188,,0.0603634618797663,0.0603634618797663,,,,0.75,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,status,3438.0,,,,,,,,,,,,,,,0.0977312390924956,,0.0977312390924955,0.0977312390924955,,,,1.25,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,point,3438.0,,,,,,,,,,,,,,,0.2824316463059919,,0.2824316463059918,-0.2655613728912158,,,,1.25,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,v2,3438.0,,,,,,,,,,,,,,,0.091798961310405,,0.0586486565748138,0.0094356824737031,,,,1.25,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,KM-Global,3438.0,,,,,,,,,,,,,,,0.0879473618145817,,0.0653590802533488,0.0224688119626916,,,,1.25,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,KM-Recent,3438.0,,,,,,,,,,,,,,,0.0827322027323806,,0.0594166496490774,0.0594166496490774,,,,1.25,0.35
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,status,3438.0,,,,,,,,,,,,,,,0.1035485747527632,,0.1035485747527632,0.1035485747527632,,,,1.25,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,point,3438.0,,,,,,,,,,,,,,,0.2824316463059919,,0.2824316463059918,-0.2649796393251891,,,,1.25,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,v2,3438.0,,,,,,,,,,,,,,,0.0963243926134926,,0.0693724895789829,0.0107484551299206,,,,1.25,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,KM-Global,3438.0,,,,,,,,,,,,,,,0.0925611211197568,,0.0695599768804572,0.0241075162057784,,,,1.25,0.65
+v3/phase3b_empirical/route_persistence.csv,3B fixed active approaches,KM-Recent,3438.0,,,,,,,,,,,,,,,0.0870635530266216,,0.0631798820396467,0.0631798820396468,,,,1.25,0.65

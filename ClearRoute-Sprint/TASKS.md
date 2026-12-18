@@ -129,3 +129,17 @@ V2 reads the local Dallas GraphML and the stored calibrated test Parquet listed 
 - `reports/v2/v2-seed42-aimb2cv8/` and `reports/v2/v2-seed42-e36nuy14/` have identical `routes.csv` files. The `run.json` files differ only in numeric formatting of 120 vs 120.0. Each contains paths, inputs, units and metrics. Verified 500 candidate rows, exactly one minimum-cost choice per vehicle and aggregates recomputed from realized times.
 - A-4841366 simulation yielded 565.20 s mean time, 7,894.09 s total delay vs free flow, 49/100 off the original route. Entry horizons on the original route ranged from 6.93 to 10.53 minutes. Four vehicles departed while active and took the affected route but reached the edge after clearance. At 11 snapshots expected delay changed the winner compared with normal time alone on those same loads.
 - These are single-scenario checks. The legacy and V2 runs differ in timing, corridor, prediction assumptions and delay model. No claim of improved travel time is supported until the paired Day 2 comparison. The timestamps are reported event durations, with physical reopening unknown. The legacy SHAP/HBDM diagnostic flags opposing directions for `sem_incident_type__spill`. It is a report-only diagnostic and remains unresolved.
+
+
+## Final performance review | 18 December 2026
+
+- [x] Consolidated archived prediction and controlled routing results and checked percentages at 7e000a6. See [review](../reports/final_review/FINAL_PERFORMANCE_REPORT.md).
+- [x] Ran validation/check.py and validation/benchmark.py with four paired trials in new directories. All routes matched. Rebuilt the five review CSVs identically and passed 42 tests. See [commands and logs](../reports/final_review/REPRODUCE.md).
+- [x] Checked ten case links, descriptions, semantic columns and 50 paths. Documented prediction disagreement, preprocessing risks and unsupported claims.
+- [ ] Pending explicit authorization only. Verify a future viewer against the frozen IDs, forecast values, route order, reported outcomes and fleet totals before presenting an integrated replay. No frontend work started.
+
+## Read-only mentor dashboard | 18 December 2026
+
+- [x] Created app_research_results.py, modular viewer, artifact index, metric lookup, matched comparisons, workbook, PDF and walkthrough under reports/mentor_review.
+- [x] Exercised both modes for 20 pages, navigation, comparison arithmetic, source linkage, inventory, workbook and report generation. See [test log](../reports/mentor_review/tests.txt) and [limitations](../reports/mentor_review/OUTPUT_COVERAGE_AUDIT.md).
+- [ ] Rehearse the review on the target projector. Keep unverified field definitions, legacy target leakage and the historical demo mismatch visible. Production integration remains outside this task.

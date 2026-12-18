@@ -1,0 +1,7 @@
+﻿streamlit>=1.68
+pandas>=2.2
+numpy>=1.26
+matplotlib>=3.8
+pyarrow>=16
+openpyxl>=3.1.5
+reportlab>=5.1.3

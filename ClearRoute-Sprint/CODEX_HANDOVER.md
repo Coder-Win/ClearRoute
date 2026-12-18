@@ -274,3 +274,16 @@ The following is a proposed sequence for the authorized Day 2 work. No paired ru
 5. **Test fairness before the pilot.** Check deterministic demands and candidate order, identical initial loads, independence from method execution order, isolation of oracle truth, pre-clearance invariance for all non-oracles and reconciliation of per-trip metrics. Preserve the eight Day 1 regressions. Include a case where changing the forecast alone crosses the decision threshold.
 6. **Run the paired pilot if feasible.** Target three incidents × three seeds × five required policies = 45 method runs, or 54 with the diagnostic. Store incident IDs, seeds, method, inputs, failures, per-trip traces and aggregate metrics in new `reports/v2/` folders. Measure mean trip seconds, total delay seconds, diversion rate, congestion and runtime. Define the congestion formula and whether diversion means leaving route zero or avoiding the incident. Separate direct incident penalties from all delay. Report within-pair differences, variation and adverse cases. Treat this as a pilot.
 7. **Only after the core comparison passes**, vary capacity loss and consider queue recovery if time permits. Deliver a comparison table, changed files, commands, tests, assumptions, failures and a conclusion that permits a null or adverse result. Keep [TASKS.md](TASKS.md) current.
+
+
+## Final performance consolidation and frontend readiness | 18 December 2026
+
+At research/clearroute-v2, 7e000a6, the [independent summary](../reports/final_review/INDEPENDENT_REVIEW_SUMMARY.md) and [commands](../reports/final_review/REPRODUCE.md) record the Windows audit. All 42 tests passed, 120,000 policy choices matched and five review tables reproduced byte-for-byte. Screening saved 86.22% for V2, 72.73% for KM-Global and 78.91% for KM-Recent on this host. Status slowed 37.30%. These are offline decision timings.
+
+Freeze recommendation only. Keep the research methods unchanged. No implementation, training or integration was performed. The current demo forecasts differ from all ten Dallas AFT times. The next decision is authorization for a recorded-case viewer using the pinned predictions, ordered paths and hidden outcomes in the [readiness review](../reports/final_review/FRONTEND_READINESS.md). Preserve the existing root review and DallasSync folder.
+
+## Mentor review dashboard | 18 December 2026
+
+Run `python -m streamlit run app_research_results.py` in the existing virtual environment from the checkout. See [presentation guide](../reports/mentor_review/MENTOR_PRESENTATION_GUIDE.md) and [coverage audit](../reports/mentor_review/OUTPUT_COVERAGE_AUDIT.md). The 20-section viewer reads saved evidence. It leaves demo applications, training, routing and existing results unchanged. Rebuild the new review assets only with `python -B -m results_dashboard.build`. Dependencies are in requirements-dashboard.txt.
+
+Keep the historical silver-label self-score and the legacy raw-duration SHAP ranking out of validation claims. Review unresolved field definitions and the integrated prediction mismatch with the mentor. No production UI or new experiment is authorized.

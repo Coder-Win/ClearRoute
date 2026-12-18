@@ -1,0 +1,11 @@
+{
+  "python": "3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.2",
+  "pandas": "2.3.3",
+  "timer": "perf_counter_ns",
+  "trials": 4,
+  "warmups": 2,
+  "states_per_warmup": 200,
+  "history": "each policy's saved assignments"
+}
